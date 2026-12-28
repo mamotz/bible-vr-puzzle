@@ -206,7 +206,7 @@
 
 <div class="hud" id="howto">
   <strong>How to play</strong><br>
-  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. Dropped pieces <strong>float where you leave them</strong>. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch, scroll or <strong>+ / −</strong> makes the <strong>puzzle itself bigger or smaller</strong> (you stay put), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to summon the floating grid tray — every unplaced piece flies back to its cell. Drag the tray by its <strong>gold bar</strong> to park it wherever suits; <strong>C</strong> opens Settings. In VR, like a first-person shooter: point at a piece and hold the <strong>trigger or squeeze/grip</strong> to grab and carry it; release to drop it. <strong>Right stick click</strong> resets your view and puzzle size. Music plays throughout (adjust in Settings) and the verse is read aloud when you finish. <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece (or the tray), up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to make the puzzle bigger, <strong>X</strong> to make it smaller. <strong>A</strong> summons the grid tray, <strong>B</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
+  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. Dropped pieces <strong>float where you leave them</strong>. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch, scroll or <strong>+ / −</strong> makes the <strong>puzzle itself bigger or smaller</strong> (you stay put), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to summon the floating grid tray — every unplaced piece shrinks smoothly into its own cell, and grows back to full size when you grab it out. The tray <strong>follows where you are facing</strong> (staying off to your left as you orbit), unless you switch it to Parked in Settings; drag it by its <strong>gold bar</strong> to move it. Press <strong>V</strong> or SOLVE to place every piece and see the finished scene; <strong>C</strong> opens Settings. In VR, like a first-person shooter: point at a piece and hold the <strong>trigger or squeeze/grip</strong> to grab and carry it; release to drop it. <strong>Right stick click</strong> resets your view and puzzle size. Music plays throughout (adjust in Settings) and the verse is read aloud when you finish. <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece (or the tray), up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to make the puzzle bigger, <strong>X</strong> to make it smaller. <strong>B</strong> summons the grid tray, <strong>A</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
   <div class="road">Finish the scene and it comes alive, unlocking its verse. <strong>Creation is the wow test</strong> — cosmic dawn, 20 detailed pieces and a signature “let there be light” moment. Old Testament journey: Creation · Adam &amp; Eve · Noah's Ark · Tower of Babel · Abraham &amp; Isaac · Joseph — pick any from the main menu.</div>
 </div>
 
@@ -221,6 +221,7 @@
     <button id="menuPlayBtn" type="button">Play current scene</button>
     <button id="menuVRBtn" type="button">Enter VR</button>
     <button id="menuSettingsBtn" type="button">Settings</button>
+    <button id="menuSolveBtn" type="button">SOLVE current scene</button>
   </div>
 </section>
 
@@ -250,6 +251,7 @@
   <button id="vrBtn" type="button">Enter VR</button>
   <button id="menuBtn" type="button">Main menu</button>
   <button id="gridBtn" type="button">Pieces grid</button>
+  <button id="solveBtn" type="button">SOLVE</button>
   <button id="settingsBtn" type="button">Settings</button>
   <button id="hintBtn" type="button">Hint</button>
   <button id="assistBtn" type="button">Place next piece</button>
@@ -272,6 +274,8 @@
     <input id="cfgSizeSpeed" type="range" aria-label="Puzzle size speed" min="0.5" max="2" step="0.25"><span class="val" id="cfgSizeSpeedVal"></span></div>
   <div class="row"><label for="cfgPushPull">Push / pull speed (held piece)</label>
     <input id="cfgPushPull" type="range" aria-label="Push pull speed" min="0.5" max="2" step="0.25"><span class="val" id="cfgPushPullVal"></span></div>
+  <div class="row"><label for="cfgGridFollow">Pieces grid tray</label>
+    <select id="cfgGridFollow"><option value="follow">Follows my facing</option><option value="parked">Parked where left</option></select></div>
   <div class="row"><label for="cfgMusic">Background music</label>
     <select id="cfgMusic"><option value="on">On</option><option value="off">Off</option></select></div>
   <div class="row"><label for="cfgMusicVol">Music volume</label>
@@ -283,6 +287,7 @@
   <div class="actions">
     <button id="cfgMenu" type="button">Main menu</button>
     <button id="cfgGrid" type="button">Gather pieces to grid</button>
+    <button id="cfgSolve" type="button">SOLVE puzzle</button>
     <button id="cfgScatter" type="button">Shuffle pieces</button>
     <button id="cfgHint" type="button">Hint</button>
     <button id="cfgResetView" type="button">Reset view</button>
@@ -367,7 +372,8 @@
     pushPullSpeed: 1,      // multiplier: right stick up/down while holding
     musicOn: true,         // ambient music always (once audio unlocked)
     musicVolume: 0.5,
-    narration: true        // verse read aloud on completion
+    narration: true,       // verse read aloud on completion
+    gridFollow: true       // tray follows facing (left offset) vs parked
   };
 
   /* "Zoom" here resizes the puzzle object itself — Y / pinch / scroll
@@ -1524,6 +1530,14 @@
       var group = def.build();
       group.userData.pieceIndex = i;
       group.traverse(function (o) { o.userData.pieceIndex = i; });
+      // Measure BEFORE adding to world: Box3.setFromObject uses world
+      // transforms, so measuring after adding baked the world's offset
+      // (and, in VR, its 0.52 scale and z=-1.55) into the centre/size.
+      // That shifted every piece up out of its grid cell onto its
+      // neighbours. Local bounds are what the grid maths needs.
+      var bbox = new THREE.Box3().setFromObject(group);
+      var bboxSize = bbox.getSize(new THREE.Vector3());
+      var bboxCenter = bbox.getCenter(new THREE.Vector3());
       world.add(group);
       var savedAnim = {
         waves: animated.waves, dove: animated.dove,
@@ -1544,15 +1558,13 @@
       });
       ghost.position.fromArray(def.target);
       world.add(ghost);
-      var bbox = new THREE.Box3().setFromObject(group);
-      var bboxSize = bbox.getSize(new THREE.Vector3());
       return {
         def: def, group: group, ghost: ghost,
         target: new THREE.Vector3().fromArray(def.target),
         placed: false, anim: null, homeY: 0.3,
         inGrid: false, gridScale: 1, gridIndex: -1, gridAnim: null,
         floating: false, floatBaseY: 0.3, floatPhase: i * 1.37,
-        bboxCenter: bbox.getCenter(new THREE.Vector3()),
+        bboxCenter: bboxCenter,
         bboxMax: Math.max(bboxSize.x, bboxSize.y, bboxSize.z, 0.001)
       };
     });
@@ -1583,6 +1595,7 @@
       p.group.scale.setScalar(1);
     });
     placedCount = 0; startedAt = null; finished = false; elapsedFrozen = null;
+    if (typeof solveToken !== 'undefined') { solveToken++; solving = false; }
     if (window.speechSynthesis) speechSynthesis.cancel();
     doveFlight.active = false;
     resetCreationFx();
@@ -1665,7 +1678,7 @@
     g.fillText('Left stick — strafe · forward / back', 512, 210);
     g.fillText('Right stick ◀ ▶ — snap turn · up / down — rise / sink', 512, 280);
     g.fillText('Hold Y — puzzle bigger · X — puzzle smaller', 512, 350);
-    g.fillText('A — summon grid, pieces fly back · B — hint', 512, 420);
+    g.fillText('B — summon grid (follows you) · A — hint', 512, 420);
     g.fillText('Right stick click — reset view · Settings — main menu', 512, 490);
     var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAX_ANISO;
     var m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.37),
@@ -1709,7 +1722,7 @@
      piece, summoned off to the player's left — clear of the puzzle, so
      it never clips through it — and draggable by its gold bar (or any
      part of the panel not covered by a piece) to wherever suits. It
-     stays where it is parked; summoning it again (A in VR, Pieces grid
+     stays where it is parked; summoning it again (B in VR, Pieces grid
      / G flat) flies every unplaced piece back to its cell on the tray
      wherever the tray currently is. Only if the tray was never summoned
      in this mode, or has been left behind/out of reach, does summoning
@@ -1812,7 +1825,7 @@
     var quat = worldQuatInv.multiply(trayPanel.getWorldQuaternion(new THREE.Quaternion()));
     var cellWorld = Math.min(TRAY_W / trayCols, (TRAY_H - TRAY_TITLE) / trayRows) * trayPanel.scale.x;
     var scale = THREE.MathUtils.clamp(
-      (cellWorld * 0.86) / (p.bboxMax * world.scale.x), 0.05, 1);
+      (cellWorld * 0.76) / (p.bboxMax * world.scale.x), 0.05, 1);
     var pos = world.worldToLocal(trayPanel.localToWorld(slot));
     pos.sub(p.bboxCenter.clone().multiplyScalar(scale).applyQuaternion(quat));
     return { pos: pos, quat: quat, scale: scale };
@@ -1835,7 +1848,7 @@
       a.t += dt;
       if (a.t < 0) return; // staggered launch: still floating where dropped
       var k = Math.min(1, a.t / a.dur);
-      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // ease in-out
+      var e = k * k * k * (k * (k * 6 - 15) + 10); // smootherstep: gentle shrink-in, no pop
       var cell = trayCellLocal(p); // destination follows the tray live
       p.group.position.lerpVectors(a.fromPos, cell.pos, e);
       p.group.position.y += Math.sin(e * Math.PI) * 0.22; // gentle arc
@@ -1844,8 +1857,14 @@
       if (k >= 1) { p.gridAnim = null; p.gridScale = cell.scale; }
     });
   }
-  function positionTrayLeft() {
+  /* Where the tray wants to be for the player's current facing: off to
+     the left and a little nearer than the puzzle, turned to face them
+     (billboarded around Y, slight tilt from lookAt). In follow mode the
+     tray glides to this spot every frame, so orbiting / snap-turning
+     around the diorama never leaves it behind showing its back. */
+  function desiredTrayTransform() {
     var presenting = renderer.xr.isPresenting;
+    var pos, lookTarget, scale;
     if (presenting) {
       var head = new THREE.Vector3(); camera.getWorldPosition(head);
       var forward = new THREE.Vector3(); camera.getWorldDirection(forward);
@@ -1853,13 +1872,10 @@
       if (forward.lengthSq() < 0.001) forward.set(0, 0, -1);
       forward.normalize();
       var right = new THREE.Vector3(-forward.z, 0, forward.x);
-      // off to the left and a little closer than the puzzle, floating
-      // at chest height — beside the scene, never inside it
-      var anchor = head.clone().addScaledVector(forward, 1.05).addScaledVector(right, -1.18);
-      anchor.y = head.y - 0.14;
-      trayPanel.position.copy(anchor);
-      trayPanel.scale.setScalar(trayCols > 4 ? 1.3 : 1);
-      trayPanel.lookAt(head);
+      pos = head.clone().addScaledVector(forward, 1.05).addScaledVector(right, -1.18);
+      pos.y = head.y - 0.14;
+      lookTarget = head;
+      scale = trayCols > 4 ? 1.3 : 1;
     } else {
       var camPos = camera.position.clone();
       var towardCam = camPos.clone().sub(orbit.target); towardCam.y = 0;
@@ -1871,18 +1887,40 @@
       if (camRight.lengthSq() < 0.001) camRight.set(1, 0, 0);
       camRight.normalize();
       var narrow = window.innerWidth / Math.max(window.innerHeight, 1) < 0.8;
-      // left of the puzzle and nearer the camera, sized to stay fully
-      // on screen even in a narrow phone view
-      var anchorF = orbit.target.clone()
+      pos = orbit.target.clone()
         .addScaledVector(camRight, narrow ? -1.05 : -2.35)
         .addScaledVector(towardCam, narrow ? 4.6 : 3.2);
-      anchorF.y = narrow ? 1.0 : 0.9;
-      trayPanel.position.copy(anchorF);
-      trayPanel.scale.setScalar((narrow ? 1.0 : 1.35) * (trayCols > 4 ? 1.3 : 1));
-      trayPanel.lookAt(camPos);
+      pos.y = narrow ? 1.0 : 0.9;
+      lookTarget = camPos;
+      scale = (narrow ? 1.0 : 1.35) * (trayCols > 4 ? 1.3 : 1);
     }
+    var dummy = new THREE.Object3D();
+    dummy.position.copy(pos);
+    dummy.lookAt(lookTarget);
+    return { pos: pos, quat: dummy.quaternion.clone(), scale: scale };
+  }
+  function positionTrayLeft() {
+    var want = desiredTrayTransform();
+    trayPanel.position.copy(want.pos);
+    trayPanel.quaternion.copy(want.quat);
+    trayPanel.scale.setScalar(want.scale);
     traySummoned = true;
-    trayMode = presenting ? 'vr' : 'flat';
+    trayMode = renderer.xr.isPresenting ? 'vr' : 'flat';
+    trayPanel.updateMatrixWorld(true);
+  }
+  /* Follow mode: ease the tray toward the facing spot each frame —
+     position and orientation both glide (never snap), and the pieces
+     in their cells ride along via layoutTrayPieces. Paused while the
+     player is dragging the tray by its bar. */
+  function updateTrayFollow(dt) {
+    if (!settings.gridFollow || !trayPanel.visible || trayDrag) return;
+    if (!traySummoned || trayMode !== (renderer.xr.isPresenting ? 'vr' : 'flat')) return;
+    var want = desiredTrayTransform();
+    var k = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
+    trayPanel.position.lerp(want.pos, k);
+    trayPanel.quaternion.slerp(want.quat, k);
+    var cur = trayPanel.scale.x;
+    trayPanel.scale.setScalar(cur + (want.scale - cur) * k);
     trayPanel.updateMatrixWorld(true);
   }
   function trayLost() {
@@ -1907,7 +1945,8 @@
       return;
     }
     var mode = renderer.xr.isPresenting ? 'vr' : 'flat';
-    var reposition = !!forcePosition || !traySummoned || trayMode !== mode || trayLost();
+    var reposition = !!forcePosition || !traySummoned || trayMode !== mode ||
+      (settings.gridFollow ? !trayPanel.visible : trayLost());
     if (reposition) positionTrayLeft();
     trayPanel.visible = true;
     trayPanel.updateMatrixWorld(true);
@@ -1920,7 +1959,7 @@
       } else {
         // fly back to the cell from wherever the piece was left floating
         p.gridAnim = {
-          t: -i * 0.045, dur: 0.75,
+          t: -i * 0.04, dur: 0.95,
           fromPos: p.group.position.clone(),
           fromQuat: p.group.quaternion.clone(),
           fromScale: p.group.scale.x
@@ -1994,7 +2033,9 @@
   function endTrayDrag() {
     if (!trayDrag) return;
     trayDrag = null;
-    showVRMessage('Grid tray parked here — A flies pieces back to it', 2400);
+    showVRMessage(settings.gridFollow
+      ? 'Grid tray will follow your facing — B flies pieces back to it'
+      : 'Grid tray parked here — B flies pieces back to it', 2400);
   }
 
   /* ---------- config menu: a panel in front of the player in VR (left
@@ -2012,14 +2053,16 @@
     { id: 'music', label: 'Background music', type: 'toggle' },
     { id: 'musicVol', label: 'Music volume', type: 'step' },
     { id: 'narration', label: 'Verse narration', type: 'toggle' },
+    { id: 'gridFollow', label: 'Grid tray', type: 'toggle' },
     { id: 'menu', label: 'Main menu — choose puzzle', type: 'action' },
     { id: 'grid', label: 'Gather pieces to grid', type: 'action' },
+    { id: 'solve', label: 'SOLVE — place every piece', type: 'action' },
     { id: 'scatter', label: 'Shuffle pieces', type: 'action' },
     { id: 'hint', label: 'Hint', type: 'action' },
     { id: 'resetView', label: 'Reset view + size', type: 'action' },
     { id: 'close', label: 'Close', type: 'action' }
   ];
-  var CFG_W = 1024, CFG_TOP = 140, CFG_ROWH = 76;
+  var CFG_W = 1024, CFG_TOP = 140, CFG_ROWH = 68;
   var CFG_H = CFG_TOP + CONFIG_ROWS.length * CFG_ROWH + 64;
   var configOpen = false, configHover = { row: -1, zone: '' };
   function configValue(id) {
@@ -2033,6 +2076,7 @@
     if (id === 'music') return settings.musicOn ? 'On' : 'Off';
     if (id === 'musicVol') return Math.round(settings.musicVolume * 100) + '%';
     if (id === 'narration') return settings.narration ? 'On' : 'Off';
+    if (id === 'gridFollow') return settings.gridFollow ? 'Follows me' : 'Parked';
     return '';
   }
   var configPanel = (function () {
@@ -2092,7 +2136,7 @@
     });
     g.textBaseline = 'alphabetic'; g.textAlign = 'center';
     g.fillStyle = '#cbbd97'; g.font = '31px Georgia, serif';
-    g.fillText('A — grid · B — hint · grip — grab · right stick click — reset', CFG_W / 2, CFG_H - 28);
+    g.fillText('B — grid · A — hint · grip — grab · right stick click — reset', CFG_W / 2, CFG_H - 28);
     configPanel.userData.tex.needsUpdate = true;
   }
   function stepSetting(current, dir, delta, min, max) {
@@ -2114,7 +2158,9 @@
     else if (id === 'musicVol') { settings.musicVolume = stepSetting(settings.musicVolume, dir || 1, 0.1, 0, 1); ensureAudio(); applyMusicVolume(); }
     else if (id === 'narration') { settings.narration = !settings.narration; if (!settings.narration && window.speechSynthesis) speechSynthesis.cancel(); }
     else if (id === 'menu') { toggleConfig(false); toggleMenu(true); return; }
+    else if (id === 'gridFollow') { settings.gridFollow = !settings.gridFollow; }
     else if (id === 'grid') { toggleConfig(false); gatherToGrid(); return; }
+    else if (id === 'solve') { toggleConfig(false); solvePuzzle(); return; }
     else if (id === 'scatter') { toggleConfig(false); scatter(); toast('Pieces shuffled — build ' + currentScene.name + ' again'); showVRMessage('Pieces shuffled'); return; }
     else if (id === 'hint') { toggleConfig(false); hintNext(); return; }
     else if (id === 'resetView') { resetCameraRig(); setSceneScale(1); showVRMessage('View and puzzle size reset'); }
@@ -2172,10 +2218,44 @@
   }
 
 
+  /* SOLVE: place every remaining piece in a gentle cascade so the
+     finished scene (and its signature moment + verse) can be tested
+     without building it. Guarded by a token: shuffling or changing
+     scene mid-cascade cancels the rest. */
+  var solveToken = 0, solving = false;
+  function solvePuzzle() {
+    var remaining = pieces.filter(function (p) { return !p.placed; });
+    if (!remaining.length) {
+      toast('Already solved — every piece is placed');
+      showVRMessage('Already solved — every piece is placed');
+      return;
+    }
+    if (solving) return;
+    if (held) cancelGrab();
+    if (trayDrag) endTrayDrag();
+    if (!startedAt) startedAt = performance.now();
+    ensureAudio();
+    solving = true;
+    var token = ++solveToken;
+    toast('Solving ' + currentScene.name + '…');
+    showVRMessage('Solving ' + currentScene.name + '…', 2000);
+    remaining.forEach(function (piece, i) {
+      var place = function () {
+        if (token !== solveToken) return; // shuffled / scene changed
+        placePiece(piece, false);
+        if (i === remaining.length - 1) solving = false;
+      };
+      if (reduced) place();
+      else setTimeout(place, i * 95);
+    });
+    if (reduced) solving = false;
+  }
+
   /* ---------- main menu: every puzzle selectable ---------- */
   var menuOpen = false, menuHover = -1;
   var MENU_W = 1024, MENU_TOP = 150, MENU_ROWH = 96;
-  var MENU_H = MENU_TOP + 6 * MENU_ROWH + 96;
+  var MENU_SOLVE_Y = MENU_TOP + 6 * MENU_ROWH + 14, MENU_SOLVE_H = 84;
+  var MENU_H = MENU_SOLVE_Y + MENU_SOLVE_H + 64;
   var menuPanel = (function () {
     var c = document.createElement('canvas'); c.width = MENU_W; c.height = MENU_H;
     var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAX_ANISO;
@@ -2218,7 +2298,17 @@
       g.font = '34px Georgia, serif';
       g.fillText((completedScenes[sc.id] ? '✓ ' : '') + sc.ref, MENU_W - 56, cy + 2);
     });
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    // SOLVE row — test the finished scene straight from the menu
+    g.fillStyle = menuHover === 99 ? 'rgba(240,185,94,0.45)' : 'rgba(240,185,94,0.2)';
+    g.beginPath();
+    if (g.roundRect) g.roundRect(28, MENU_SOLVE_Y, MENU_W - 56, MENU_SOLVE_H, 20);
+    else g.rect(28, MENU_SOLVE_Y, MENU_W - 56, MENU_SOLVE_H);
+    g.fill();
+    g.strokeStyle = '#c9974f'; g.lineWidth = 3; g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#ffd98f'; g.font = '700 44px Georgia, serif';
+    g.fillText('SOLVE — place every piece', MENU_W / 2, MENU_SOLVE_Y + MENU_SOLVE_H / 2 + 2);
+    g.textBaseline = 'alphabetic';
     g.fillStyle = '#cbbd97'; g.font = '31px Georgia, serif';
     g.fillText('B — close menu · Settings — left menu / stick click', MENU_W / 2, MENU_H - 34);
     menuPanel.userData.tex.needsUpdate = true;
@@ -2271,14 +2361,16 @@
     var hits = raycaster.intersectObject(menuPanel, false);
     if (!hits.length || !hits[0].uv) return -1;
     var y = (1 - hits[0].uv.y) * MENU_H;
+    if (y >= MENU_SOLVE_Y && y <= MENU_SOLVE_Y + MENU_SOLVE_H) return 99;
     var row = Math.floor((y - MENU_TOP) / MENU_ROWH);
     return row >= 0 && row < SCENES.length ? row : -1;
   }
   function activateMenuHit(row) {
     if (row < 0) return;
     menuSound(); pulseHaptic(0.4, 50);
-    loadScene(SCENES[row].id);
     toggleMenu(false);
+    if (row === 99) { solvePuzzle(); return; }
+    loadScene(SCENES[row].id);
   }
 
   /* rising light motes for the completion moment */
@@ -2811,7 +2903,7 @@
     vrHint.material.opacity = 1;
     vrHintUntil = performance.now() + 14000;
     document.getElementById('verse').classList.remove('show');
-    toast('Choose a puzzle · A: grid · B: hint · grip: grab · right stick click: reset');
+    toast('Choose a puzzle · B: grid · A: hint · grip: grab · right stick click: reset');
     setTimeout(function () { if (renderer.xr.isPresenting) toggleMenu(true); }, 450);
     if (pieces.some(function (p) { return p.inGrid; })) {
       // tray was summoned flat; re-summon it in front of the player once
@@ -2850,9 +2942,9 @@
          pushes/pulls that piece along your pointing ray instead.
        Y held: puzzle bigger. X held: puzzle smaller. The object itself
          resizes around its centre; you and your field of view stay put.
-       A (right, bottom): summon the floating grid tray — every unplaced
-         piece flies back to its cell. Drag the tray by its gold bar to
-         park it. B (right, top): hint.
+       B (right, top): summon the floating grid tray — every unplaced
+         piece shrinks smoothly into its cell, and the tray follows your
+         facing (Settings can park it instead). A (right, bottom): hint.
        Left menu button: Settings. Quest reserves that button for the
          system in WebXR and may never deliver it to the page, so clicking
          the left stick in opens Settings too — and if a menu press does
@@ -2931,11 +3023,11 @@
           }
         }
       } else if (hand === 'right') {
-        if (tapped(4) && !configOpen && !menuOpen) gatherToGrid(); // A: pieces grid
-        if (tapped(5)) {                                     // B: hint / close
+        if (tapped(4) && !configOpen && !menuOpen) hintNext();   // A: hint
+        if (tapped(5)) {                                         // B: pieces grid / close
           if (menuOpen) toggleMenu(false);
           else if (configOpen) toggleConfig(false);
-          else hintNext();
+          else gatherToGrid();
         }
         if (tapped(3) && !configOpen && !menuOpen) {         // right stick click: THE reset
           resetCameraRig(); setSceneScale(1);
@@ -2988,6 +3080,12 @@
   });
   document.getElementById('gridBtn').addEventListener('click', function () {
     ensureAudio(); gatherToGrid();
+  });
+  document.getElementById('solveBtn').addEventListener('click', function () {
+    ensureAudio(); solvePuzzle();
+  });
+  document.getElementById('menuSolveBtn').addEventListener('click', function () {
+    ensureAudio(); menuSound(); toggleMenu(false); solvePuzzle();
   });
   document.getElementById('settingsBtn').addEventListener('click', function () {
     toggleConfig();
@@ -3060,6 +3158,7 @@
     if ((el = document.getElementById('cfgMusicVol'))) el.value = settings.musicVolume;
     if ((el = document.getElementById('cfgMusicVolVal'))) el.textContent = configValue('musicVol');
     if ((el = document.getElementById('cfgNarration'))) el.value = settings.narration ? 'on' : 'off';
+    if ((el = document.getElementById('cfgGridFollow'))) el.value = settings.gridFollow ? 'follow' : 'parked';
   }
   document.getElementById('cfgTurnMode').addEventListener('change', function (e) {
     settings.turnMode = e.target.value; syncConfigUI();
@@ -3086,8 +3185,13 @@
     if (!settings.narration && window.speechSynthesis) speechSynthesis.cancel();
     syncConfigUI();
   });
+  document.getElementById('cfgGridFollow').addEventListener('change', function (e) {
+    settings.gridFollow = e.target.value === 'follow'; syncConfigUI();
+    toast(settings.gridFollow ? 'Grid tray will follow your facing' : 'Grid tray parked where you leave it');
+  });
   document.getElementById('cfgMenu').addEventListener('click', function () { adjustSetting('menu', 0); });
   document.getElementById('cfgGrid').addEventListener('click', function () { adjustSetting('grid', 0); });
+  document.getElementById('cfgSolve').addEventListener('click', function () { adjustSetting('solve', 0); });
   document.getElementById('cfgScatter').addEventListener('click', function () { adjustSetting('scatter', 0); });
   document.getElementById('cfgHint').addEventListener('click', function () { adjustSetting('hint', 0); });
   document.getElementById('cfgResetView').addEventListener('click', function () {
@@ -3142,6 +3246,7 @@
     else if (k === 'w' || k === 'W') viewActions.nearer();   // W: move nearer
     else if (k === 's' || k === 'S') viewActions.farther();  // S: move farther
     else if (k === 'g' || k === 'G') gatherToGrid();
+    else if (k === 'v' || k === 'V') solvePuzzle();
     else if (k === 'c' || k === 'C') toggleConfig();
     else if (k === 'm' || k === 'M') toggleMenu();
     else if (k === 'Escape') { if (menuOpen) toggleMenu(false); else if (configOpen) toggleConfig(false); else handled = false; }
@@ -3214,8 +3319,9 @@
       if (trayDrag && trayDrag.source === 'xr' && trayDrag.controller) {
         moveTrayDragVR(controllerRay(trayDrag.controller));
       }
-      // tray cells track the tray (and absorb puzzle resizing); pieces
-      // summoned home fly to their cells
+      // grid tray follows the player's facing (unless parked), then
+      // cells track the tray; pieces summoned home fly to their cells
+      updateTrayFollow(dt);
       layoutTrayPieces();
       updateGridFlights(dt);
       // snap animations
@@ -3242,12 +3348,17 @@
         // tray pieces are laid out in their cells above and flying
         // pieces are mid-flight; both own their scale this frame
         if (p.inGrid || p.gridAnim) return;
+        // a piece just grabbed out of its cell turns upright smoothly too
+        if (held && held.piece === p) {
+          p.group.quaternion.slerp(new THREE.Quaternion(),
+            reduced ? 1 : 1 - Math.exp(-dt * 5));
+        }
         // held pieces grow back to full size off the tray; everything
         // else floating or resting is full size
         var base = (held && held.piece === p) ? 1.05 : 1;
         var target = base * pulse;
         var cur = p.group.scale.x;
-        p.group.scale.setScalar(cur + (target - cur) * Math.min(1, dt * 10));
+        p.group.scale.setScalar(cur + (target - cur) * (reduced ? 1 : 1 - Math.exp(-dt * 4.2)));
         // dropped pieces bob very gently where they were left floating
         if (p.floating && !(held && held.piece === p)) {
           p.group.position.y = p.floatBaseY +
