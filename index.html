@@ -163,7 +163,7 @@
 
 <div class="hud" id="howto">
   <strong>How to play</strong><br>
-  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. You control the <strong>camera</strong>: drag the background and the camera moves with your finger around the scene; two-finger drag or right-drag moves the camera left, right, up and down; pinch or scroll moves it closer or farther. <strong>W A S D</strong> moves the camera, <strong>Q / E</strong> lowers / raises it, arrows and the Camera pad move it too, ◎ resets it. In VR: left thumbstick moves you, right thumbstick pushes you forward / back and flicks to turn.</span>
+  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. You control the <strong>camera</strong>: drag the background and the camera moves with your finger around the scene; two-finger drag or right-drag moves the camera left, right, up and down; pinch or scroll moves it closer or farther. <strong>W A S D</strong> moves the camera, <strong>Q / E</strong> lowers / raises it, arrows and the Camera pad move it too, ◎ resets it. In VR, like a first-person shooter: <strong>left stick</strong> strafes left / right and moves forward / back, <strong>right stick</strong> moves you up / down and rotates left / right, and holding <strong>Y</strong> zooms in while <strong>X</strong> zooms out.</span>
   <div class="road">Finish the scene and it comes alive, unlocking its verse. Next scenes: Bethlehem · The Empty Tomb.</div>
 </div>
 
@@ -705,20 +705,21 @@
   /* in-headset controls hint (DOM HUD is invisible in VR) */
   var vrHintUntil = 0;
   var vrHint = (function () {
-    var c = document.createElement('canvas'); c.width = 1024; c.height = 300;
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 360;
     var g = c.getContext('2d');
     g.fillStyle = 'rgba(13,20,42,0.92)'; g.beginPath();
-    if (g.roundRect) g.roundRect(6, 6, 1012, 288, 36); else g.rect(6, 6, 1012, 288);
+    if (g.roundRect) g.roundRect(6, 6, 1012, 348, 36); else g.rect(6, 6, 1012, 348);
     g.fill();
     g.strokeStyle = '#c9974f'; g.lineWidth = 5; g.stroke();
     g.textAlign = 'center';
     g.fillStyle = '#f0b95e'; g.font = '700 40px Georgia, serif';
-    g.fillText('Point at a piece, hold the trigger to carry it', 512, 82);
-    g.fillStyle = '#f3ead8'; g.font = '40px Georgia, serif';
-    g.fillText('Left stick — move yourself left / right / up / down', 512, 158);
-    g.fillText('Right stick — forward / back · flick to turn · Squeeze resets', 512, 234);
+    g.fillText('Point at a piece, hold the trigger to carry it', 512, 74);
+    g.fillStyle = '#f3ead8'; g.font = '39px Georgia, serif';
+    g.fillText('Left stick — strafe · forward / back', 512, 146);
+    g.fillText('Right stick — up / down · rotate left / right', 512, 218);
+    g.fillText('Hold Y to zoom in · X to zoom out · Squeeze resets', 512, 290);
     var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    var m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.79),
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.95),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
     m.position.set(0, 3.3, -0.4); m.visible = false;
     world.add(m); return m;
@@ -1114,7 +1115,7 @@
     vrHint.material.opacity = 1;
     vrHintUntil = performance.now() + 12000;
     document.getElementById('verse').classList.remove('show');
-    toast('Left stick moves you, right stick pushes you forward and back');
+    toast('Left stick: strafe and forward/back · Right stick: up/down and rotate · Y/X: zoom');
   });
   renderer.xr.addEventListener('sessionend', function () {
     vrBtn.textContent = 'Enter VR';
@@ -1129,18 +1130,19 @@
     if (finished) document.getElementById('verse').classList.add('show');
   });
 
-  /* VR thumbsticks move the PLAYER, never the scene. The world sits still
-     in front of you; camRig is your body in that world, and the headset
-     pose rides inside it. Left stick: strafe left/right, rise/sink.
-     Right stick: push forward/back toward where you are looking, flick
-     left/right to snap-turn 30 degrees (comfortable, no scene spinning).
-     Squeeze: back to the starting spot. */
+  /* VR controls move the PLAYER, never the scene, laid out like a
+     first-person shooter. The world sits still in front of you; camRig is
+     your body in that world, and the headset pose rides inside it.
+     Left stick: strafe left/right, move forward/back (relative to where
+     you are looking). Right stick: push up/down to rise/sink, push
+     left/right to rotate smoothly that way. Y (left controller, top
+     button) held zooms in, X (bottom button) held zooms out — a headset's
+     field of view is fixed, so zooming dollies you toward/away from where
+     you are looking. Squeeze: back to the starting spot. */
   var squeezeWasDown = { left: false, right: false, none: false };
-  var snapTurnReady = true;
   function resetCameraRig() {
     camRig.position.set(0, 0, 0);
     camRig.rotation.set(0, 0, 0);
-    snapTurnReady = true;
   }
   function turnRig(angle) {
     // turn around the headset itself, so your head stays where it is
@@ -1178,20 +1180,31 @@
       var hand = src.handedness || 'none';
       var stick = stickAxes(src.gamepad);
       if (hand === 'left') {
-        camRig.position.addScaledVector(right, stick.x * dt * 0.75);
-        camRig.position.y += -stick.y * dt * 0.55; // push up to rise
-      } else if (hand === 'right') {
-        camRig.position.addScaledVector(forward, -stick.y * dt * 0.85); // push up to step closer
-        if (Math.abs(stick.x) < 0.3) snapTurnReady = true;
-        else if (snapTurnReady && Math.abs(stick.x) > 0.65) {
-          turnRig(-Math.sign(stick.x) * Math.PI / 6); // flick right, turn right
-          snapTurnReady = false;
+        // FPS movement: X strafes, Y moves forward/back. Normalise the
+        // pair so diagonal movement is not faster than straight movement.
+        var strafe = stick.x, ahead = -stick.y; // push stick up = forward
+        var mag = Math.hypot(strafe, ahead);
+        if (mag > 1) { strafe /= mag; ahead /= mag; }
+        camRig.position.addScaledVector(right, strafe * dt * 0.8);
+        camRig.position.addScaledVector(forward, ahead * dt * 0.9);
+        // Y zooms in, X zooms out (xr-standard buttons 5 and 4 on the
+        // left controller); hold either to keep zooming.
+        var btns = src.gamepad.buttons || [];
+        var zoomIn = !!(btns[5] && btns[5].pressed);
+        var zoomOut = !!(btns[4] && btns[4].pressed);
+        if (zoomIn !== zoomOut) {
+          camRig.position.addScaledVector(forward, (zoomIn ? 1 : -1) * dt * 0.65);
         }
+      } else if (hand === 'right') {
+        camRig.position.y += -stick.y * dt * 0.6; // push up to rise, pull down to sink
+        // smooth FPS-style rotation, proportional to how far the stick is
+        // pushed: push right to rotate right, left to rotate left.
+        if (stick.x) turnRig(-stick.x * dt * 1.4);
       }
       // keep the player in a comfortable volume around the table
-      camRig.position.x = THREE.MathUtils.clamp(camRig.position.x, -1.15, 1.15);
-      camRig.position.y = THREE.MathUtils.clamp(camRig.position.y, -0.6, 0.9);
-      camRig.position.z = THREE.MathUtils.clamp(camRig.position.z, -1.05, 0.95);
+      camRig.position.x = THREE.MathUtils.clamp(camRig.position.x, -1.35, 1.35);
+      camRig.position.y = THREE.MathUtils.clamp(camRig.position.y, -0.65, 1.0);
+      camRig.position.z = THREE.MathUtils.clamp(camRig.position.z, -1.15, 1.15);
       var squeeze = src.gamepad.buttons && src.gamepad.buttons[1] && src.gamepad.buttons[1].pressed;
       if (squeeze && !squeezeWasDown[hand]) resetCameraRig();
       squeezeWasDown[hand] = !!squeeze;
