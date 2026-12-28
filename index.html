@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Bible VR Puzzle — Creation · Build 13</title>
+<title>Bible VR Puzzle — Creation · Build 14</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +73,7 @@
 
   #vrHelp {
     left:50%; top:50%; transform:translate(-50%,-50%); width:min(460px, calc(100vw - 32px));
-    max-height:calc(100dvh - 40px); overflow:auto; z-index:15; display:none;
+    max-height:calc(100dvh - 40px); overflow:auto; z-index:25; display:none;
     background:rgba(13,20,42,.96); border:1px solid rgba(240,185,94,.55); border-radius:16px;
     padding:20px 22px; font-size:15px; line-height:1.5; box-shadow:0 24px 70px rgba(0,0,0,.6);
   }
@@ -156,11 +156,19 @@
   #verse button { margin-top:16px; background:#7c5416; color:#fff6e0; border-color:#7c5416; }
 
   #mainMenu {
-    left:50%; top:50%; transform:translate(-50%,-50%); width:min(720px, calc(100vw - 28px));
+    left:50%; top:50%; transform:translate(-50%,-50%); width:min(740px, calc(100vw - 28px));
     max-height:calc(100dvh - 36px); overflow:auto; z-index:18; display:none;
-    background:rgba(13,20,42,.97); border:1px solid rgba(240,185,94,.6); border-radius:18px;
+    background:rgba(13,20,42,.93); border:1px solid rgba(240,185,94,.6); border-radius:18px;
     padding:22px 24px; box-shadow:0 24px 70px rgba(0,0,0,.65); text-align:center;
   }
+  /* First load is the main menu only: the finished Creation scene sits
+     behind it, smaller and offset so it peeks beside the menu — you
+     start outside the scene, looking at it, with no puzzle HUD until
+     a scene is chosen. (No CSS blur over the animated canvas: it
+     tanks frame rate in software rendering and on the headset.) */
+  body.menu-backdrop #topbar, body.menu-backdrop #howto,
+  body.menu-backdrop #viewPad, body.menu-backdrop #controls,
+  body.menu-backdrop #toast { display:none !important; }
   #mainMenu.show { display:block; }
   #mainMenu h2 { font-family:Marcellus, Georgia, serif; font-weight:400; margin:0; font-size:30px; color:#f7ecd2; }
   #mainMenu .sub { color:#cbbd97; margin:6px 0 16px; font-size:15px; }
@@ -173,7 +181,20 @@
   .menuCard .wow { font-size:12.5px; color:#ffd98f; font-weight:700; }
   .menuCard.current { border-color:#f0b95e; background:rgba(66,48,20,.9); }
   #mainMenu .menuActions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px; }
-  @media (max-width:640px){ #menuGrid{grid-template-columns:repeat(2,1fr);} .menuCard{min-height:92px;padding:11px;} .menuCard .name{font-size:17px;} }
+  @media (max-width:640px){
+    #mainMenu{ padding:14px 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      max-height:calc(100dvh - 84px); }
+    #mainMenu h2{ font-size:24px; }
+    #mainMenu .sub{ font-size:13px; margin:4px 0 10px; }
+    #menuGrid{ grid-template-columns:repeat(2,1fr); gap:8px; }
+    .menuCard{ min-height:0; padding:9px 11px; gap:2px; }
+    .menuCard .num{ font-size:10.5px; letter-spacing:.08em; }
+    .menuCard .name{ font-size:16.5px; }
+    .menuCard .ref{ font-size:12px; }
+    .menuCard .wow{ font-size:11.5px; }
+    #mainMenu .menuActions{ margin-top:10px; gap:6px; }
+    #mainMenu .menuActions button{ min-height:40px; padding:6px 12px; font-size:14px; }
+  }
   #toast {
     left:50%; bottom:144px; transform:translateX(-50%); white-space:nowrap;
     background:rgba(13,20,42,.85); border:1px solid rgba(240,185,94,.45); border-radius:999px;
@@ -214,14 +235,14 @@
     <div class="label">pieces placed</div>
     <div id="bar"><div id="barFill"></div></div>
     <div id="timer">0:00</div>
-    <div><span class="buildLabel js-build-label">Build 13</span></div>
+    <div><span class="buildLabel js-build-label">Build 14</span></div>
   </div>
 </header>
 
 <div class="hud" id="howto">
   <strong>How to play</strong><br>
   <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. Dropped pieces <strong>float where you leave them</strong>. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch, scroll or <strong>+ / −</strong> makes the <strong>puzzle itself bigger or smaller</strong> (you stay put), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to summon the floating grid tray — every unplaced piece shrinks smoothly into its own cell, and grows back to full size when you grab it out. The tray appears <strong>front-left, at the left side of the scene you are looking at</strong> — almost in front of you, facing you — then stays exactly where you leave it; it does not follow your head. Drag it by its <strong>gold bar</strong> to move it anywhere, and press <strong>G</strong> again to reset it front-left. Press <strong>V</strong> or SOLVE to place every piece and see the finished scene; <strong>C</strong> opens Settings. In VR, like a first-person shooter: point at a piece and hold the <strong>trigger or squeeze/grip</strong> to grab and carry it; release to drop it. <strong>Right stick click</strong> resets your view and puzzle size. Music plays throughout (adjust in Settings) and the verse is read aloud when you finish. <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece (or the tray), up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to make the puzzle bigger, <strong>X</strong> to make it smaller. <strong>B</strong> resets the grid tray front-left, at the left side of what you are looking at (press it again any time to bring it back there). Pointing at an unplaced piece, the tray's gold bar, or a menu/settings button makes it <strong>pulse gently with a gold outline</strong> and gives a <strong>tiny haptic tick</strong>, so you know what you are about to grab or click. <strong>The tray stays exactly where it is when you turn</strong> — snap-turning does not carry it around with you, so press <strong>B</strong> again whenever you want it back front-left; <strong>A</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
-  <div class="road">Finish the scene and it comes alive, unlocking its verse. <strong>Creation is the wow test</strong> — cosmic dawn, 20 detailed pieces and a signature “let there be light” moment. Old Testament journey: Creation · Adam &amp; Eve · Noah's Ark · Tower of Babel · Abraham &amp; Isaac · Joseph — pick any from the main menu.</div>
+  <div class="road">Finish the scene and it comes alive, unlocking its verse. Every scene is a <strong>20-piece wow diorama</strong> with its own environment, lighting and signature completion moment — Creation's cosmic dawn, the Garden blooming, Noah's rainbow covenant, Babel reaching the clouds, Abraham's altar fire, Joseph's bowing stars. Old Testament journey: Creation · Adam &amp; Eve · Noah's Ark · Tower of Babel · Abraham &amp; Isaac · Joseph — pick any from the main menu.</div>
 </div>
 
 <div class="hud" id="toast" role="status"></div>
@@ -229,7 +250,7 @@
 
 <section class="hud" id="mainMenu" aria-label="Main menu — choose a puzzle">
   <h2>Choose a Bible scene</h2>
-  <p class="sub">The Old Testament journey, from Creation onward. Every puzzle is selectable — play them in any order. <span class="buildLabel js-build-label">Build 13</span></p>
+  <p class="sub">The Old Testament journey, from Creation onward — six 20-piece scenes, each with its own world and signature moment. Pick a puzzle to begin. <span class="buildLabel js-build-label">Build 14</span></p>
   <div id="menuGrid"></div>
   <div class="menuActions">
     <button id="menuPlayBtn" type="button">Play current scene</button>
@@ -275,7 +296,7 @@
 
 <section class="hud" id="config" aria-live="polite" aria-label="Settings">
   <h2>Settings</h2>
-  <p class="sub">In VR: left menu button — or click the left stick in — opens this same menu. Settings last for this session. <span class="buildLabel js-build-label">Build 13</span></p>
+  <p class="sub">In VR: left menu button — or click the left stick in — opens this same menu. Settings last for this session. <span class="buildLabel js-build-label">Build 14</span></p>
   <div class="row"><label for="cfgTurnMode">Right stick turn</label>
     <select id="cfgTurnMode"><option value="snap">Snap turn</option><option value="smooth">Smooth turn</option></select></div>
   <div class="row"><label for="cfgSnapAngle">Snap angle</label>
@@ -332,7 +353,7 @@
      HTML above in step, so a cached Quest page is obvious at a glance:
      the label shows flat (top-right, menu, Settings), on the grid
      tray, and on the in-headset hint / menu / Settings panels. */
-  var BUILD_NUMBER = 13;
+  var BUILD_NUMBER = 14;
   var BUILD_LABEL = 'Build ' + BUILD_NUMBER;
   Array.prototype.forEach.call(document.querySelectorAll('.js-build-label'), function (el) {
     el.textContent = BUILD_LABEL;
@@ -347,7 +368,7 @@
   /* ---------- renderer / scene / camera ---------- */
   var container = document.getElementById('scene');
   var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -472,7 +493,7 @@
   scene.add(hemi);
   var sun = new THREE.DirectionalLight(0xffdfae, 2.9);
   sun.position.set(6, 9, 5); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1536, 1536);
   sun.shadow.camera.left = -6; sun.shadow.camera.right = 6;
   sun.shadow.camera.top = 6; sun.shadow.camera.bottom = -6;
   sun.shadow.camera.far = 30; sun.shadow.bias = -0.0004;
@@ -494,14 +515,14 @@
   }
   function box(w, h, d, color, x, y, z, rough) { return mesh(new THREE.BoxGeometry(w, h, d), mat(color, rough), x, y, z); }
   function ball(r, color, x, y, z, sx, sy, sz, rough) {
-    var m = mesh(new THREE.SphereGeometry(r, 24, 18), mat(color, rough == null ? 0.85 : rough), x, y, z);
+    var m = mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, rough == null ? 0.85 : rough), x, y, z);
     m.scale.set(sx || 1, sy || 1, sz || 1); return m;
   }
   function cyl(rt, rb, h, color, x, y, z, seg) {
-    return mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 20), mat(color), x, y, z);
+    return mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 14), mat(color), x, y, z);
   }
   function cone(r, h, color, x, y, z, seg) {
-    return mesh(new THREE.ConeGeometry(r, h, seg || 20), mat(color), x, y, z);
+    return mesh(new THREE.ConeGeometry(r, h, seg || 14), mat(color), x, y, z);
   }
   function grp() { var g = new THREE.Group(); for (var i = 0; i < arguments.length; i++) g.add(arguments[i]); return g; }
   /* procedural surface detail — speckle / grain so big surfaces never read flat */
@@ -553,13 +574,13 @@
   var clouds = [];
   var envRefs = {};
   (function environment() {
-    var hillMat = mat(0x4d5c96, 1); envRefs.hillMat = hillMat;
-    [[-9, -11, 5.5, 2.6], [2, -13, 7, 3.4], [10, -10, 5, 2.2], [-14, -6, 6, 2.4], [14, -5, 6, 2.6]].forEach(function (h) {
+    var hillMat = mat(0x4d5c96, 1); envRefs.hillMat = hillMat; envRefs.hills = [];
+    [[-13, -16, 7, 3.4], [3, -19, 9, 4.4], [14, -15, 6.5, 3], [-20, -9, 8, 3.2], [20, -8, 8, 3.4]].forEach(function (h) {
       var m = mesh(new THREE.ConeGeometry(h[2], h[3], 7), hillMat, h[0], h[3] / 2 - 1.4, h[1]);
-      m.castShadow = false; scene.add(m);
+      m.castShadow = false; scene.add(m); envRefs.hills.push(m);
     });
     var sea = mesh(new THREE.CircleGeometry(30, 40), mat(0x2c5f8a, 0.35), 0, -1.45, 0);
-    envRefs.seaMat = sea.material;
+    envRefs.seaMat = sea.material; envRefs.seaMesh = sea;
     sea.rotation.x = -Math.PI / 2; sea.castShadow = false; scene.add(sea);
 
     var sunDisc = mesh(new THREE.CircleGeometry(1.5, 32),
@@ -796,13 +817,175 @@
     creationFx.rings.forEach(function (r) { r.material.opacity = 0; r.scale.setScalar(0.4); });
     if (creationWaterMat) creationWaterMat.uniforms.uGlow.value = 0;
   }
-  /* per-scene environment / lighting / palette. Creation is the wow
-     test; the rest keep the shared dawn until it is judged. */
+  /* ---------- themed environments for the other five scenes ----------
+     Each scene gets its own sky, fog, lighting, palette, backdrop
+     silhouettes (garden trees, Ararat peaks, Babel's city, Moriah's
+     crags, Egypt's pyramids), terrain dressing and drifting
+     particles — built once, lazily, then toggled. Creation keeps its
+     bespoke cosmic-dawn layer above. */
+  var themedEnvs = [], currentEnvParticles = null;
+  var sceneMoment = { active: false, t: 0 };
+  var sceneFx = { rays: [], rings: [], burst: null };
+  (function buildSceneFx() {
+    var fxGroup = new THREE.Group(); world.add(fxGroup);
+    sceneFx.group = fxGroup;
+    for (var gI = 0; gI < 7; gI++) {
+      var rayMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.34, 1, 10, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffd98f, transparent: true, opacity: 0,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      fxGroup.add(rayMesh); sceneFx.rays.push(rayMesh);
+    }
+    sceneFx.burst = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture('rgba(255,240,200,1)','rgba(255,180,80,0)'),
+      color: 0xffe3a8, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending, fog: false
+    }));
+    fxGroup.add(sceneFx.burst);
+    for (var ringI = 0; ringI < 3; ringI++) {
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.022, 8, 72),
+        new THREE.MeshBasicMaterial({ color: 0xffd98f, transparent: true, opacity: 0,
+          blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      ring.position.set(0, 1.15, -0.15); ring.rotation.x = Math.PI / 2.35;
+      fxGroup.add(ring); sceneFx.rings.push(ring);
+    }
+    fxGroup.traverse(function (o) { o.castShadow = false; o.receiveShadow = false; });
+  })();
+  function resetSceneMoment() {
+    sceneMoment.active = false; sceneMoment.t = 0;
+    if (sceneFx.burst) { sceneFx.burst.material.opacity = 0; sceneFx.burst.scale.setScalar(1); }
+    sceneFx.rays.forEach(function (r) { r.material.opacity = 0; });
+    sceneFx.rings.forEach(function (r) { r.material.opacity = 0; r.scale.setScalar(0.4); });
+  }
+  function layoutSceneFx(def) {
+    var focal = new THREE.Vector3().fromArray(def.focal || [0, 2.6, -0.8]);
+    var color = def.fxColor || 0xffd98f, color2 = def.fxColor2 || color;
+    sceneFx.burst.position.copy(focal);
+    sceneFx.burst.material.color.set(color);
+    sceneFx.rings.forEach(function (ring, ri) {
+      ring.material.color.set(ri === 1 ? color2 : color);
+    });
+    sceneFx.rays.forEach(function (rayMesh, gI) {
+      var target = new THREE.Vector3(-0.9 + gI * 0.34, 0.45, -0.5 + (gI % 3) * 0.55);
+      var dir = target.clone().sub(focal), len = dir.length();
+      rayMesh.material.color.set(color);
+      rayMesh.position.copy(focal).add(target).multiplyScalar(0.5);
+      rayMesh.scale.set(1, len, 1);
+      rayMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize().negate());
+    });
+    resetSceneMoment();
+  }
+  function buildThemedEnv(def) {
+    if (def._env) return;
+    var th = def.theme;
+    var env = new THREE.Group(); env.visible = false; scene.add(env);
+    var detail = new THREE.Group(); detail.visible = false; world.add(detail);
+    def._env = env; def._detail = detail; themedEnvs.push(def);
+    // backdrop silhouettes ringing the diorama
+    var backMat = mat(th.backdropColor, 1), backMat2 = mat(th.backdropColor2, 1);
+    for (var k = 0; k < 13; k++) {
+      var ang = k / 13 * Math.PI * 2 + 0.3, rad = 20 + (k % 3) * 2.6;
+      var bx = Math.cos(ang) * rad, bz = Math.sin(ang) * rad - 2.5;
+      var h = 3 + ((k * 37) % 5) * 0.8, item = new THREE.Group();
+      if (th.backdrop === 'trees') {
+        item.add(cyl(0.22, 0.34, h * 0.55, 0x4a3a26, 0, h * 0.27 - 1.4, 0, 7));
+        item.add(ball(h * 0.42, k % 2 ? th.backdropColor : th.backdropColor2, 0, h * 0.72 - 1.4, 0, 1.15, 0.95, 1, 1));
+        item.add(ball(h * 0.3, th.backdropColor2, h * 0.3, h * 0.55 - 1.4, 0.2, 1, 0.85, 1, 1));
+      } else if (th.backdrop === 'pyramids') {
+        var pyr = cone(3.4 + (k % 3), h + 1.6, k % 2 ? th.backdropColor : th.backdropColor2, 0, (h + 1.6) / 2 - 1.5, 0, 4);
+        pyr.rotation.y = Math.PI / 4; item.add(pyr);
+        if (k % 3 === 0) { // a palm silhouette beside some pyramids
+          item.add(cyl(0.09, 0.14, 2.6, 0x4a3a26, 2.6, -0.2, 0.6, 6));
+          item.add(ball(0.85, 0x2e6a4a, 2.6, 1.35, 0.6, 1.5, 0.45, 1.5, 1));
+        }
+      } else if (th.backdrop === 'city') {
+        var bw = 1.8 + (k % 3) * 0.7;
+        item.add(box(bw, h + 1.2, bw, k % 2 ? th.backdropColor : th.backdropColor2, 0, (h + 1.2) / 2 - 1.5, 0));
+        item.add(ball(bw * 0.42, th.backdropColor2, 0, h - 0.3, 0, 1, 0.72, 1, 1));
+        if (k % 4 === 0) item.add(cyl(0.3, 0.42, h + 2.4, th.backdropColor, bw * 0.8, (h + 2.4) / 2 - 1.5, 0, 10));
+      } else { // peaks / crags
+        item.add(cone(2.7 + (k % 4) * 0.7, h + 1.2, k % 2 ? th.backdropColor : th.backdropColor2, 0, (h + 1.2) / 2 - 1.6, 0, 6));
+        item.add(cone(0.8, (h + 1.2) * 0.3, th.capColor || 0xe8ecff, 0, h + 1.2 - 1.6 - (h + 1.2) * 0.15, 0, 6));
+      }
+      item.position.set(bx, 0, bz); item.scale.setScalar(1.35);
+      item.traverse(function (o) { o.castShadow = false; o.receiveShadow = false; });
+      env.add(item);
+    }
+    // a soft nebula/haze glow behind the scene, in the scene's colour
+    [[-11, 9, -23, 18], [12, 11, -21, 15], [0, 14, -25, 22]].forEach(function (nb, ni) {
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTexture('rgba(255,255,255,0.85)','rgba(255,255,255,0)'),
+        color: ni === 1 ? (def.fxColor2 || def.fxColor) : def.fxColor,
+        transparent: true, opacity: 0.2, depthWrite: false, fog: false,
+        blending: THREE.AdditiveBlending
+      }));
+      sp.position.set(nb[0], nb[1], nb[2]); sp.scale.set(nb[3], nb[3] * 0.6, 1);
+      env.add(sp);
+    });
+    // terrain dressing: tufts, flower dots, shore rocks, bushes
+    var dummy = new THREE.Object3D();
+    var tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.04, 0.17, 5), mat(th.tuft, 1), 260);
+    for (var tI = 0; tI < 260; tI++) {
+      var ta = Math.random() * Math.PI * 2, tr = Math.sqrt(Math.random()) * 1.32;
+      dummy.position.set(Math.cos(ta) * tr, 0.58, -0.2 + Math.sin(ta) * tr * 0.76);
+      dummy.rotation.set((Math.random() - 0.5) * 0.5, Math.random() * 3, (Math.random() - 0.5) * 0.5);
+      var ts = 0.7 + Math.random() * 1.1; dummy.scale.set(ts, ts, ts);
+      dummy.updateMatrix(); tuft.setMatrixAt(tI, dummy.matrix);
+    }
+    detail.add(tuft);
+    [th.flowerA, th.flowerB].forEach(function (fc) {
+      var dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.032, 8, 6), mat(fc, 0.7), 60);
+      for (var dI = 0; dI < 60; dI++) {
+        var da = Math.random() * Math.PI * 2, dr = Math.sqrt(Math.random()) * 1.3;
+        dummy.position.set(Math.cos(da) * dr, 0.6, -0.2 + Math.sin(da) * dr * 0.76);
+        dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(0.8 + Math.random() * 0.7);
+        dummy.updateMatrix(); dots.setMatrixAt(dI, dummy.matrix);
+      }
+      detail.add(dots);
+    });
+    for (var rI = 0; rI < 15; rI++) {
+      var ra = rI / 15 * Math.PI * 2 + 0.45;
+      var rock = mesh(new THREE.DodecahedronGeometry(0.1 + (rI % 4) * 0.035),
+        mat(rI % 2 ? th.rock : th.rock2, 0.95),
+        Math.cos(ra) * 1.7, 0.34, -0.15 + Math.sin(ra) * 1.36);
+      rock.rotation.set(rI, rI * 2.1, 0); detail.add(rock);
+    }
+    [[-1.55,0.55,-0.6],[1.6,0.55,-1.0],[-0.5,0.55,-1.1],[1.0,0.55,-1.15],
+     [-1.7,0.55,0.6],[1.85,0.55,0.8]].forEach(function (b, bi) {
+      detail.add(ball(0.32, bi % 2 ? th.bush : th.bush2, b[0], b[1], b[2], 1.15, 0.8, 1));
+      detail.add(ball(0.2, th.bush2, b[0] + 0.22, b[1] + 0.12, b[2] + 0.1));
+    });
+    // drifting particles in the scene's colour (pollen, mist, dust…)
+    var pn = 150, ppos = new Float32Array(pn * 3);
+    for (var pI = 0; pI < pn; pI++) {
+      var pa = Math.random() * Math.PI * 2, pr = 0.4 + Math.random() * 2.4;
+      ppos[pI * 3] = Math.cos(pa) * pr;
+      ppos[pI * 3 + 1] = 0.5 + Math.random() * 2.4;
+      ppos[pI * 3 + 2] = Math.sin(pa) * pr;
+    }
+    var pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
+    var particles = new THREE.Points(pg, new THREE.PointsMaterial({
+      size: 0.055, color: th.particle,
+      map: glowTexture('rgba(255,255,255,1)','rgba(255,255,255,0)'),
+      transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    detail.add(particles); def._particles = particles;
+    detail.traverse(function (o) { o.castShadow = false; o.receiveShadow = false; });
+  }
+  /* per-scene environment / lighting / palette: every scene is its
+     own world now, not a re-skin of the shared dawn. */
   function applySceneTheme(def) {
     var isCreation = def.id === 'creation';
     creationEnv.visible = isCreation;
     creationDetail.visible = isCreation;
     resetCreationFx();
+    themedEnvs.forEach(function (d) {
+      if (d._env) d._env.visible = false;
+      if (d._detail) d._detail.visible = false;
+    });
+    currentEnvParticles = null;
+    layoutSceneFx(def);
     if (isCreation) {
       paintSky([[0,'#0d1030'],[0.34,'#2a2a63'],[0.58,'#6a4a8a'],[0.78,'#c95a6a'],[0.92,'#f08a4c'],[1,'#ffd98f']]);
       scene.fog.color.set(0x3a3568); scene.fog.near = 15; scene.fog.far = 44;
@@ -815,23 +998,38 @@
       envRefs.sunDisc.position.set(-10.5, 5.4, -17);
       envRefs.sunGlow.position.set(-10.5, 5.4, -17.2);
       envRefs.sunDisc.material.color.set(0xffc37a);
+      envRefs.sunGlow.material.color.set(0xf2b879);
+      envRefs.grassMat.color.set(0xffffff);
+      envRefs.islandMat.color.set(0xffffff);
+      envRefs.waterMat.color.set(0x2e7d9b);
+      envRefs.tableMat.color.set(0xffffff);
     } else {
-      paintSky([[0,'#2b3d75'],[0.45,'#6677b3'],[0.72,'#c97e5a'],[0.88,'#f2b879'],[1,'#f7d9a0']]);
-      scene.fog.color.set(0x54649c); scene.fog.near = 16; scene.fog.far = 38;
-      hemi.color.set(0xd6e2ff); hemi.groundColor.set(0x7a5c38); hemi.intensity = 1.25;
-      sun.color.set(0xffdfae); sun.intensity = 2.9; sun.position.set(6, 9, 5);
-      rim.color.set(0x8fb4ff); rim.intensity = 0.7;
-      renderer.toneMappingExposure = 1.22;
-      envRefs.hillMat.color.set(0x4d5c96);
-      envRefs.seaMat.color.set(0x2c5f8a);
-      envRefs.sunDisc.position.set(7.5, 4.6, -16);
-      envRefs.sunGlow.position.set(7.5, 4.6, -16.2);
-      envRefs.sunDisc.material.color.set(0xffd98f);
+      var th = def.theme;
+      buildThemedEnv(def);
+      def._env.visible = true; def._detail.visible = true;
+      currentEnvParticles = def._particles;
+      paintSky(th.sky);
+      scene.fog.color.set(th.fog); scene.fog.near = th.fogNear; scene.fog.far = th.fogFar;
+      hemi.color.set(th.hemiSky); hemi.groundColor.set(th.hemiGround); hemi.intensity = th.hemiInt;
+      sun.color.set(th.sunColor); sun.intensity = th.sunInt;
+      sun.position.set(th.sunPos[0], th.sunPos[1], th.sunPos[2]);
+      rim.color.set(th.rimColor); rim.intensity = th.rimInt;
+      renderer.toneMappingExposure = th.exposure;
+      envRefs.hillMat.color.set(th.hill);
+      envRefs.seaMat.color.set(th.sea);
+      envRefs.sunDisc.position.set(th.discPos[0], th.discPos[1], th.discPos[2]);
+      envRefs.sunGlow.position.set(th.discPos[0], th.discPos[1], th.discPos[2] - 0.2);
+      envRefs.sunDisc.material.color.set(th.discColor);
+      envRefs.sunGlow.material.color.set(th.discColor);
+      envRefs.grassMat.color.set(th.grassTint);
+      envRefs.islandMat.color.set(th.sandTint);
+      envRefs.waterMat.color.set(th.water);
+      envRefs.tableMat.color.set(th.tableTint);
     }
   }
 
   /* ---------- piece builders (geometry local to piece origin) ---------- */
-  var animated = { waves: null, dove: null, doveWings: [], palms: [], animals: [], rainbowMats: [], butterflies: [], waterfallFoam: null, whaleSpout: null };
+  var animated = { waves: null, dove: null, doveWings: [], palms: [], animals: [], rainbowMats: [], butterflies: [], waterfallFoam: null, whaleSpout: null, flames: [], flapWings: [], glowMats: [] };
 
   function buildHull() {
     var s = new THREE.Shape();
@@ -1180,6 +1378,7 @@
       g.add(cyl(r + 0.07, r + 0.07, 0.07, 0x8a5a33, 0, 0.44 + i * 0.42, 0, 18));
       var win = box(0.13, 0.18, 0.04, 0xffd98f, 0, 0.24 + i * 0.42, r + 0.03, 0.3);
       win.material.emissive = new THREE.Color(0xcc8a2e); win.material.emissiveIntensity = 0.8;
+      animated.glowMats.push(win.material);
       g.add(win);
     }
     g.add(cone(0.3, 0.4, 0xb5523c, 0, 1.95, 0, 14));
@@ -1206,6 +1405,8 @@
       .forEach(function (f) {
         var flame = cone(f[3], f[4], f[5], f[0], f[1], f[2], 10);
         flame.material.emissive = new THREE.Color(f[5]); flame.material.emissiveIntensity = 0.85;
+        flame.userData.baseY = f[1];
+        animated.flames.push(flame);
         g.add(flame);
       });
     return g;
@@ -1413,12 +1614,421 @@
     return g;
   }
 
+  /* ----- new detailed pieces for the five wow scenes ----- */
+  function buildBirds() {
+    var g = new THREE.Group();
+    var cols = [0x4d8fd1, 0xe46a8a, 0xf5c84c, 0x6db56a, 0x8a6fc9];
+    cols.forEach(function (c, i) {
+      var b = new THREE.Group();
+      b.position.set((i - 2) * 0.34, Math.abs(i - 2) * -0.09 + (i % 2) * 0.05, Math.abs(i - 2) * 0.16);
+      b.add(ball(0.11, c, 0, 0, 0, 1.45, 0.85, 0.8, 0.6));
+      b.add(ball(0.075, c, 0.15, 0.06, 0));
+      var beak = cone(0.028, 0.1, 0xf08a3c, 0.26, 0.05, 0, 8);
+      beak.rotation.z = -Math.PI / 2; b.add(beak);
+      var tail = box(0.18, 0.025, 0.12, c, -0.2, 0.02, 0); tail.rotation.z = 0.35; b.add(tail);
+      [1, -1].forEach(function (side) {
+        var pivot = new THREE.Group(); pivot.position.set(0, 0.05, side * 0.05);
+        pivot.add(ball(0.13, c, -0.02, 0.02, side * 0.17, 1.2, 0.18, 1.35, 0.6));
+        pivot.userData.side = side; pivot.userData.phase = i * 0.9;
+        pivot.userData.speed = 7; pivot.userData.axis = 'x';
+        b.add(pivot); animated.flapWings.push(pivot);
+      });
+      g.add(b);
+    });
+    g.traverse(function (o) { o.castShadow = false; });
+    return g;
+  }
+  function buildBerryBushes() {
+    var g = new THREE.Group();
+    [[-0.32, 0.3, 0.05, 0x3f8a44], [0.3, 0.26, -0.08, 0x4e9a51], [0.02, 0.38, 0.18, 0x5cab5e]]
+    .forEach(function (b) {
+      g.add(ball(b[1], b[3], b[0], b[1] * 0.72, b[2], 1.15, 0.82, 1));
+      for (var i = 0; i < 9; i++) {
+        var a = i / 9 * Math.PI * 2 + b[0];
+        g.add(ball(0.045, i % 2 ? 0xd94f3d : 0x8a4a9a,
+          b[0] + Math.cos(a) * b[1] * 0.95, b[1] * 0.72 + Math.sin(a * 2) * 0.1,
+          b[2] + Math.abs(Math.sin(a)) * b[1] * 0.8));
+      }
+    });
+    return g;
+  }
+  function buildBees() {
+    var g = new THREE.Group();
+    var branch = cyl(0.035, 0.05, 1.0, 0x6e4525, -0.15, 0.62, 0, 8);
+    branch.rotation.z = 1.25; g.add(branch);
+    var hive = ball(0.24, 0xe8b84b, 0.28, 0.28, 0, 1, 1.2, 1); g.add(hive);
+    [0.42, 0.28, 0.14].forEach(function (y, i) {
+      var band = mesh(new THREE.TorusGeometry(0.23 - Math.abs(i - 1) * 0.035, 0.022, 8, 24),
+        mat(0xb5713a, 0.8), 0.28, y, 0);
+      band.rotation.x = Math.PI / 2; g.add(band);
+    });
+    g.add(ball(0.06, 0x5a3a1a, 0.28, 0.2, 0.22));
+    [[-0.45, 0.35, 0.25], [-0.2, 0.05, 0.4], [0.05, 0.55, 0.3], [-0.6, 0.6, -0.1], [0.55, 0.6, 0.2]]
+    .forEach(function (pt, i) {
+      var bee = new THREE.Group(); bee.position.set(pt[0], pt[1], pt[2]);
+      bee.add(ball(0.075, 0xf5c84c, 0, 0, 0, 1.3, 0.9, 0.9, 0.6));
+      bee.add(ball(0.055, 0x3a2a1a, -0.03, 0, 0, 0.55, 0.95, 0.95, 0.6));
+      bee.add(ball(0.045, 0x3a2a1a, 0.1, 0.02, 0));
+      [1, -1].forEach(function (side) {
+        var pivot = new THREE.Group(); pivot.position.set(0, 0.06, side * 0.03);
+        var wing = ball(0.07, 0xeaf7fb, 0, 0.02, side * 0.09, 1.1, 0.14, 1.2, 0.3);
+        wing.material.transparent = true; wing.material.opacity = 0.75;
+        pivot.add(wing);
+        pivot.userData.side = side; pivot.userData.phase = i * 1.7;
+        pivot.userData.speed = 26; pivot.userData.axis = 'x';
+        bee.add(pivot); animated.flapWings.push(pivot);
+      });
+      g.add(bee);
+    });
+    return g;
+  }
+  function buildFrogs() {
+    var g = new THREE.Group();
+    [[-0.3, 0.1, 0.34], [0.32, -0.12, 0.28], [0.05, 0.34, 0.24]].forEach(function (pt, i) {
+      var pad = cyl(pt[2], pt[2], 0.035, 0x3f8a44, pt[0], 0.03, pt[1], 14);
+      pad.castShadow = false; g.add(pad);
+      var frog = new THREE.Group(); frog.position.set(pt[0], 0.05, pt[1]);
+      frog.rotation.y = i * 1.1 - 0.6;
+      frog.add(ball(0.15, 0x5cab5e, 0, 0.1, 0, 1.2, 0.75, 1));
+      frog.add(ball(0.11, 0xd8ecc8, 0.05, 0.05, 0, 1.1, 0.6, 0.85));
+      [0.08, -0.08].forEach(function (z) {
+        frog.add(ball(0.05, 0x5cab5e, 0.1, 0.22, z));
+        frog.add(ball(0.032, 0xffffff, 0.13, 0.25, z));
+        frog.add(ball(0.018, 0x22242a, 0.16, 0.26, z));
+        frog.add(ball(0.09, 0x4e9a51, -0.14, 0.05, z * 1.9, 1.3, 0.5, 0.7));
+      });
+      g.add(frog);
+    });
+    g.add(ball(0.06, 0xe46a8a, 0.42, 0.1, 0.3, 1, 0.75, 1));
+    return g;
+  }
+  function buildPeacock() {
+    var g = new THREE.Group();
+    for (var i = 0; i < 9; i++) {
+      var a = (i - 4) * 0.24;
+      var feather = cone(0.11, 0.95, i % 2 ? 0x2e8a6a : 0x3a9a7a,
+        Math.sin(a) * 0.42, 0.62, -0.16, 8);
+      feather.scale.z = 0.3; feather.rotation.z = -a; g.add(feather);
+      var eye = ball(0.075, 0x2e5aa8, Math.sin(a) * 0.78, 0.62 + Math.cos(a) * 0.46, -0.13, 1, 1.25, 0.35, 0.5);
+      eye.material.emissive = new THREE.Color(0x2e5aa8); eye.material.emissiveIntensity = 0.35;
+      g.add(eye);
+      g.add(ball(0.038, 0xf5c84c, eye.position.x, eye.position.y, -0.09, 1, 1.25, 0.35, 0.5));
+    }
+    g.add(ball(0.2, 0x2e5aa8, 0, 0.32, 0.08, 1.25, 0.9, 0.85, 0.55));
+    var neck = cyl(0.055, 0.08, 0.42, 0x2e6ab8, 0.22, 0.58, 0.1, 10);
+    neck.rotation.z = -0.3; g.add(neck);
+    g.add(ball(0.1, 0x2e6ab8, 0.32, 0.82, 0.1));
+    var beak = cone(0.03, 0.12, 0x3a3a44, 0.45, 0.8, 0.1, 8);
+    beak.rotation.z = -Math.PI / 2; g.add(beak);
+    [-0.05, 0, 0.05].forEach(function (z) {
+      g.add(cyl(0.01, 0.01, 0.14, 0x2e6ab8, 0.3, 0.97, 0.1 + z, 5));
+      g.add(ball(0.028, 0x3a9a7a, 0.3, 1.05, 0.1 + z));
+    });
+    [0.08, -0.08].forEach(function (z) {
+      g.add(cyl(0.022, 0.022, 0.3, 0x8a7a5a, 0.02, 0.15, z, 6));
+      g.add(ball(0.03, 0x22242a, 0.38, 0.86, 0.1 + z * 0.8));
+    });
+    animated.animals.push(g);
+    return g;
+  }
+  function buildVineArch() {
+    var g = new THREE.Group();
+    [-0.72, 0.72].forEach(function (x) {
+      var post = cyl(0.06, 0.085, 1.25, 0xffffff, x, 0.62, 0, 10);
+      post.material.map = woodTex; g.add(post);
+      g.add(ball(0.3, 0x4e9a51, x, 0.28, 0.08, 1.1, 0.8, 1));
+      g.add(ball(0.22, 0x5cab5e, x * 0.92, 0.85, -0.05));
+    });
+    var arc = mesh(new THREE.TorusGeometry(0.72, 0.055, 10, 32, Math.PI), mat(0x6e4525, 0.85), 0, 1.22, 0);
+    g.add(arc);
+    for (var i = 0; i < 11; i++) {
+      var a = i / 10 * Math.PI;
+      var lx = Math.cos(a) * 0.72, ly = 1.22 + Math.sin(a) * 0.72;
+      g.add(ball(0.13, i % 2 ? 0x4e9a51 : 0x6db56a, lx, ly, 0.06, 1.15, 0.8, 0.9));
+      if (i % 2 === 0) {
+        g.add(ball(0.055, 0x8a4a9a, lx, ly - 0.16, 0.14));
+        g.add(ball(0.045, 0x6a3a8a, lx + 0.06, ly - 0.24, 0.12));
+        g.add(ball(0.045, 0x8a4a9a, lx - 0.06, ly - 0.24, 0.12));
+      } else g.add(ball(0.05, 0xe46a8a, lx, ly - 0.1, 0.15));
+    }
+    return g;
+  }
+  function barrel(x, y, z, s) {
+    var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s || 1);
+    var body = cyl(0.19, 0.19, 0.48, 0xffffff, 0, 0.24, 0, 14);
+    body.material.map = woodTex; g.add(body);
+    g.add(ball(0.19, 0x8a5a33, 0, 0.24, 0, 1, 1.28, 1));
+    [0.08, 0.4].forEach(function (by) {
+      var band = mesh(new THREE.TorusGeometry(0.2, 0.02, 8, 24), mat(0x4a4a55, 0.5), 0, by, 0);
+      band.rotation.x = Math.PI / 2; g.add(band);
+    });
+    return g;
+  }
+  function buildCrates() {
+    var g = new THREE.Group();
+    [[-0.32, 0.2, 0.05, 0.4, 0.15], [0.14, 0.2, -0.12, 0.4, -0.2], [-0.1, 0.58, -0.02, 0.36, 0.4]]
+    .forEach(function (c) {
+      var crate = box(c[3], c[3], c[3], 0xc9974f, c[0], c[1], c[2]);
+      crate.rotation.y = c[4]; crate.material.map = woodTex; g.add(crate);
+    });
+    g.add(barrel(0.52, 0, 0.28, 1));
+    g.add(barrel(0.58, 0, -0.22, 0.85));
+    g.add(ball(0.13, 0xd94f3d, -0.1, 0.82, -0.02));
+    g.add(ball(0.11, 0xf5c84c, 0.08, 0.8, 0.1));
+    return g;
+  }
+  function buildBarrels() {
+    var g = grp(barrel(-0.34, 0, 0.08, 1.05), barrel(0.14, 0, -0.16, 1.15), barrel(0.5, 0, 0.24, 0.9));
+    var top = barrel(-0.08, 0.56, -0.02, 0.95); g.add(top);
+    return g;
+  }
+  function sack(x, z, s, color) {
+    var g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s || 1);
+    g.add(ball(0.24, color || 0xc9a86a, 0, 0.22, 0, 1, 1.05, 0.92, 1));
+    g.add(cone(0.11, 0.18, color || 0xc9a86a, 0, 0.52, 0, 10));
+    var tie = mesh(new THREE.TorusGeometry(0.1, 0.022, 8, 18), mat(0x8a5a33, 0.9), 0, 0.45, 0);
+    tie.rotation.x = Math.PI / 2; g.add(tie);
+    return g;
+  }
+  function buildSacks() {
+    return grp(sack(-0.36, 0.08, 1), sack(0.12, -0.14, 1.15, 0xbfa05e),
+      sack(0.52, 0.22, 0.9, 0xd8bc7e), sack(-0.05, 0.34, 0.82));
+  }
+  function quadruped(c, belly, opts) {
+    var g = new THREE.Group();
+    g.add(ball(0.3, c, 0, 0.52, 0, 1.35, 0.95, 0.85));
+    if (belly) g.add(ball(0.26, belly, 0.02, 0.44, 0, 1.25, 0.8, 0.78));
+    [[-0.24, 0.13], [0.24, 0.13], [-0.24, -0.13], [0.24, -0.13]].forEach(function (pt) {
+      g.add(cyl(0.045, 0.04, 0.52, c, pt[0], 0.26, pt[1], 8));
+      g.add(ball(0.055, 0x4a3a2a, pt[0] + 0.02, 0.03, pt[1], 1.2, 0.55, 1));
+    });
+    var tail = cyl(0.02, 0.03, 0.44, c, -0.44, 0.52, 0, 6);
+    tail.rotation.z = -0.55; g.add(tail);
+    g.add(ball(0.05, opts.tuft || c, -0.56, 0.34, 0));
+    return g;
+  }
+  function buildDonkey() {
+    var g = quadruped(0x9a938c, 0xd8d3c8, { tuft: 0x4a4038 });
+    var neck = cyl(0.09, 0.13, 0.42, 0x9a938c, 0.42, 0.78, 0, 10);
+    neck.rotation.z = -0.55; g.add(neck);
+    g.add(ball(0.16, 0x9a938c, 0.62, 0.96, 0, 1.3, 0.9, 0.8));
+    g.add(ball(0.1, 0xd8d3c8, 0.78, 0.9, 0, 1.2, 0.8, 0.75));
+    [0.09, -0.09].forEach(function (z) {
+      var ear = cone(0.05, 0.34, 0x8a837c, 0.52, 1.22, z, 8);
+      ear.rotation.x = z > 0 ? 0.35 : -0.35; g.add(ear);
+      g.add(ball(0.03, 0x22242a, 0.68, 1.0, z));
+    });
+    g.add(box(0.44, 0.08, 0.5, 0xb5523c, -0.02, 0.82, 0));
+    g.add(sack(-0.05, 0.34, 0.72)); g.children[g.children.length - 1].position.y = 0.78;
+    g.add(sack(-0.05, -0.34, 0.72)); g.children[g.children.length - 1].position.y = 0.78;
+    animated.animals.push(g);
+    return g;
+  }
+  function buildCamel() {
+    var c = 0xc99a5e, g = quadruped(c, 0xe8d0a8, { tuft: 0x8a6a3a });
+    g.add(ball(0.2, c, -0.16, 0.86, 0, 1, 1.05, 0.85));
+    g.add(ball(0.18, c, 0.2, 0.84, 0, 1, 1, 0.85));
+    g.add(box(0.5, 0.07, 0.52, 0x6a5aa8, 0.02, 0.98, 0));
+    g.add(box(0.52, 0.04, 0.54, 0xf0b95e, 0.02, 0.93, 0));
+    var neck = cyl(0.075, 0.11, 0.62, c, 0.48, 0.92, 0, 10);
+    neck.rotation.z = -0.42; g.add(neck);
+    g.add(ball(0.14, c, 0.72, 1.22, 0, 1.35, 0.85, 0.75));
+    g.add(ball(0.085, 0xe8d0a8, 0.88, 1.17, 0, 1.2, 0.8, 0.7));
+    [0.07, -0.07].forEach(function (z) {
+      g.add(ball(0.045, c, 0.62, 1.34, z));
+      g.add(ball(0.028, 0x22242a, 0.78, 1.27, z));
+    });
+    animated.animals.push(g);
+    return g;
+  }
+  function goat(scale, flip, color) {
+    var g = quadruped(color, 0xf3ead8, { tuft: color });
+    var neck = cyl(0.07, 0.1, 0.34, color, 0.4, 0.74, 0, 8);
+    neck.rotation.z = -0.5; g.add(neck);
+    g.add(ball(0.14, color, 0.58, 0.9, 0, 1.25, 0.9, 0.8));
+    g.add(cone(0.06, 0.22, color, 0.58, 0.68, 0, 8));
+    [0.08, -0.08].forEach(function (z) {
+      var horn = cone(0.032, 0.3, 0xd8c39a, 0.48, 1.08, z, 7);
+      horn.rotation.z = 0.75; g.add(horn);
+      var ear = ball(0.07, color, 0.5, 0.94, z * 1.8, 1.3, 0.45, 0.7);
+      ear.rotation.x = z > 0 ? 0.7 : -0.7; g.add(ear);
+      g.add(ball(0.026, 0x22242a, 0.66, 0.94, z));
+    });
+    g.scale.setScalar(scale); if (flip) g.rotation.y = Math.PI;
+    return g;
+  }
+  function buildGoats() {
+    var a = goat(0.92, false, 0xf0e8da); a.position.set(-0.3, 0, 0.05);
+    var b = goat(0.66, true, 0xb57a4e); b.position.set(0.52, 0, -0.16);
+    var g = grp(a, b); animated.animals.push(g); return g;
+  }
+  function buildScaffold() {
+    var g = new THREE.Group(), wood = 0x8a6a45;
+    [[-0.42, 0.28], [0.42, 0.28], [-0.42, -0.28], [0.42, -0.28]].forEach(function (pt) {
+      g.add(cyl(0.04, 0.045, 1.7, wood, pt[0], 0.85, pt[1], 8));
+    });
+    [0.55, 1.1, 1.62].forEach(function (y) {
+      var deck = box(0.98, 0.06, 0.68, 0xa4713f, 0, y, 0);
+      deck.material.map = woodTex; g.add(deck);
+    });
+    [[-0.42, 0.28, 0.7], [0.42, 0.28, -0.7]].forEach(function (pt) {
+      var brace = cyl(0.028, 0.028, 1.25, wood, 0, 0.85, pt[1], 6);
+      brace.rotation.z = pt[2]; g.add(brace);
+    });
+    var craneArm = cyl(0.04, 0.05, 1.25, wood, -0.25, 1.95, 0, 8);
+    craneArm.rotation.z = 1.15; g.add(craneArm);
+    g.add(cyl(0.035, 0.04, 0.75, wood, 0.28, 1.95, 0, 8));
+    g.add(cyl(0.012, 0.012, 0.72, 0xd8c39a, -0.78, 1.62, 0, 5));
+    var pallet = box(0.42, 0.06, 0.36, 0xa4713f, -0.78, 1.24, 0); g.add(pallet);
+    [[-0.88, 1.36], [-0.68, 1.36], [-0.78, 1.5]].forEach(function (pt) {
+      g.add(box(0.2, 0.12, 0.16, 0xb5523c, pt[0], pt[1], 0));
+    });
+    var ladder = new THREE.Group(); ladder.position.set(0.62, 0, 0.3); ladder.rotation.z = -0.28;
+    [-0.14, 0.14].forEach(function (z) { ladder.add(cyl(0.025, 0.025, 1.5, wood, 0, 0.75, z, 6)); });
+    for (var i = 0; i < 5; i++) {
+      var rung = cyl(0.02, 0.02, 0.3, wood, 0, 0.22 + i * 0.3, 0, 6);
+      rung.rotation.x = Math.PI / 2; ladder.add(rung);
+    }
+    g.add(ladder);
+    return g;
+  }
+  function cart(loadColor, isBrick) {
+    var g = new THREE.Group();
+    var bed = box(1.05, 0.1, 0.62, 0xa4713f, 0, 0.48, 0);
+    bed.material.map = woodTex; g.add(bed);
+    [-0.3, 0.3].forEach(function (z) { g.add(box(1.05, 0.24, 0.06, 0x8a5a33, 0, 0.62, z)); });
+    [-0.5, 0.5].forEach(function (x) { g.add(box(0.06, 0.24, 0.62, 0x8a5a33, x, 0.62, 0)); });
+    [-0.38, 0.38].forEach(function (z) {
+      var wheel = mesh(new THREE.TorusGeometry(0.27, 0.045, 10, 24), mat(0x6e4525, 0.85), -0.08, 0.28, z);
+      g.add(wheel);
+      for (var i = 0; i < 3; i++) {
+        var spoke = cyl(0.022, 0.022, 0.5, 0x8a6a45, -0.08, 0.28, z, 6);
+        spoke.rotation.z = i * Math.PI / 3; g.add(spoke);
+      }
+      g.add(ball(0.07, 0x54331c, -0.08, 0.28, z));
+    });
+    [0.18, -0.18].forEach(function (z) {
+      var handle = cyl(0.03, 0.03, 0.85, 0x8a6a45, 0.82, 0.42, z, 7);
+      handle.rotation.z = 1.35; g.add(handle);
+    });
+    if (isBrick) {
+      [[-0.28, 0.66, 0.1], [0.05, 0.66, -0.12], [0.32, 0.66, 0.12], [-0.1, 0.82, 0], [0.22, 0.82, -0.05]]
+      .forEach(function (pt) { g.add(box(0.28, 0.15, 0.18, loadColor, pt[0], pt[1], pt[2])); });
+    } else {
+      g.add(sack(-0.25, 0.05, 0.95)); g.children[g.children.length - 1].position.y = 0.5;
+      g.add(sack(0.25, -0.05, 1.05, 0xd8bc7e)); g.children[g.children.length - 1].position.y = 0.5;
+      g.add(ball(0.16, 0xf5c84c, 0.02, 0.95, 0.15, 1.3, 0.6, 1));
+    }
+    return g;
+  }
+  function buildBrickCart() { return cart(0xb5523c, true); }
+  function buildGrainCart() { return cart(0xf5c84c, false); }
+  function buildHouses() {
+    var g = new THREE.Group();
+    [[-0.52, 0.05, 0.62, 0.72, 0xe8d3ae], [0.28, -0.18, 0.78, 0.95, 0xdfc49a], [0.78, 0.28, 0.5, 0.58, 0xf0dfbc]]
+    .forEach(function (hse) {
+      var house = new THREE.Group(); house.position.set(hse[0], 0, hse[1]);
+      house.add(box(hse[2], hse[3], hse[2] * 0.9, hse[4], 0, hse[3] / 2, 0));
+      house.add(box(hse[2] + 0.12, 0.09, hse[2] * 0.9 + 0.12, 0xb5523c, 0, hse[3] + 0.045, 0));
+      house.add(box(0.18, 0.34, 0.04, 0x6e4525, -hse[2] * 0.2, 0.17, hse[2] * 0.46));
+      var win = box(0.15, 0.18, 0.04, 0xffd98f, hse[2] * 0.22, hse[3] * 0.62, hse[2] * 0.46, 0.3);
+      win.material.emissive = new THREE.Color(0xcc8a2e); win.material.emissiveIntensity = 0.75;
+      animated.glowMats.push(win.material);
+      house.add(win);
+      g.add(house);
+    });
+    return g;
+  }
+  function buildKiln() {
+    var g = new THREE.Group();
+    g.add(cyl(0.48, 0.58, 0.55, 0xb5713a, 0, 0.27, 0, 16));
+    g.add(ball(0.48, 0xc46a4a, 0, 0.55, 0, 1, 0.72, 1));
+    g.add(cyl(0.13, 0.17, 0.55, 0x8a5a33, -0.18, 1.05, -0.1, 12));
+    var mouth = ball(0.2, 0x3a2415, 0.12, 0.26, 0.48, 1.1, 0.95, 0.4);
+    g.add(mouth);
+    [[0.12, 0.3, 0.55, 0.1, 0.34, 0xf08a3c], [0.2, 0.26, 0.56, 0.07, 0.24, 0xf5c84c]]
+    .forEach(function (f) {
+      var flame = cone(f[3], f[4], f[5], f[0], f[1], f[2], 9);
+      flame.material.emissive = new THREE.Color(f[5]); flame.material.emissiveIntensity = 0.95;
+      flame.userData.baseY = f[1];
+      animated.flames.push(flame); g.add(flame);
+    });
+    [[-0.55, 0.35], [-0.42, 0.55], [0.55, 0.4]].forEach(function (pt, i) {
+      g.add(box(0.26, 0.14, 0.18, i % 2 ? 0xb5523c : 0xc46a4a, pt[0], 0.07, pt[1]));
+    });
+    var smoke = ball(0.16, 0xd8daea, -0.18, 1.5, -0.1, 1.2, 0.8, 1, 1);
+    smoke.material.transparent = true; smoke.material.opacity = 0.55; smoke.castShadow = false;
+    g.add(smoke);
+    g.add(ball(0.12, 0xe8ecff, -0.05, 1.72, -0.14, 1.25, 0.75, 1, 1));
+    return g;
+  }
+  function buildStonePath() {
+    var g = new THREE.Group();
+    [[-0.55, 0.3], [-0.28, 0.12], [0.02, 0.22], [0.3, 0.02], [0.58, 0.14]].forEach(function (pt, i) {
+      var stone = cyl(0.17, 0.2, 0.07, 0xffffff, pt[0], 0.035, pt[1], 9);
+      stone.material.map = stoneTex; stone.rotation.y = i * 0.7; g.add(stone);
+    });
+    [[-0.45, -0.08], [0.15, 0.48], [0.5, -0.2]].forEach(function (pt, i) {
+      g.add(cyl(0.016, 0.016, 0.3, 0x4e7a3a, pt[0], 0.15, pt[1], 5));
+      g.add(ball(0.065, [0xe46a8a, 0xf5c84c, 0xffffff][i], pt[0], 0.34, pt[1], 1, 0.75, 1));
+    });
+    return g;
+  }
+  function buildFirewood() {
+    var g = new THREE.Group();
+    [[-0.25, 0.1, 0.08], [0.05, 0.1, -0.05], [0.32, 0.1, 0.1], [-0.1, 0.27, 0.02], [0.18, 0.27, 0.08], [0.04, 0.44, 0.04]]
+    .forEach(function (pt) {
+      var log = cyl(0.085, 0.09, 0.72, 0xffffff, pt[0], pt[1], pt[2], 10);
+      log.material.map = woodTex; log.rotation.x = Math.PI / 2; g.add(log);
+      g.add(cyl(0.07, 0.07, 0.03, 0xe8d3ae, pt[0], pt[1], pt[2] + 0.37, 10)).children;
+      g.children[g.children.length - 1].rotation.x = Math.PI / 2;
+    });
+    var rope = mesh(new THREE.TorusGeometry(0.34, 0.025, 8, 24), mat(0xc9a86a, 0.95), 0.04, 0.26, 0.04);
+    rope.scale.y = 0.82; g.add(rope);
+    return g;
+  }
+  function buildWheatField() {
+    var g = new THREE.Group();
+    for (var row = 0; row < 3; row++) for (var i = 0; i < 6; i++) {
+      var x = -0.55 + i * 0.22 + (row % 2) * 0.08, z = -0.3 + row * 0.3;
+      var h = 0.62 + ((i * 7 + row * 3) % 4) * 0.09;
+      var stalk = cyl(0.016, 0.022, h, 0xd8a83c, x, h / 2, z, 5);
+      stalk.rotation.z = Math.sin(i * 2.3 + row) * 0.09; g.add(stalk);
+      g.add(ball(0.075, 0xf5c84c, x + Math.sin(i * 2.3 + row) * -0.05, h + 0.08, z, 0.72, 1.6, 0.72));
+    }
+    return g;
+  }
+  function buildGranary() {
+    var g = new THREE.Group();
+    var silo = cyl(0.46, 0.5, 1.05, 0xe8d3ae, 0, 0.52, 0, 18); g.add(silo);
+    [0.3, 0.62, 0.94].forEach(function (y) {
+      var band = mesh(new THREE.TorusGeometry(0.485, 0.022, 8, 28), mat(0xb5713a, 0.8), 0, y, 0);
+      band.rotation.x = Math.PI / 2; g.add(band);
+    });
+    g.add(cone(0.62, 0.48, 0xb5523c, 0, 1.28, 0, 18));
+    g.add(ball(0.07, 0xf0b95e, 0, 1.56, 0));
+    g.add(box(0.26, 0.48, 0.05, 0x6e4525, 0, 0.26, 0.49));
+    var win = box(0.16, 0.2, 0.05, 0xffd98f, 0.3, 0.82, 0.4, 0.3);
+    win.material.emissive = new THREE.Color(0xcc8a2e); win.material.emissiveIntensity = 0.8;
+    animated.glowMats.push(win.material); g.add(win);
+    [-0.62, -0.42].forEach(function (x) { g.add(cyl(0.025, 0.025, 1.05, 0x8a6a45, x, 0.52, 0.3, 6)); });
+    for (var i = 0; i < 4; i++) {
+      var rung = cyl(0.018, 0.018, 0.22, 0x8a6a45, -0.52, 0.2 + i * 0.26, 0.3, 5);
+      rung.rotation.z = Math.PI / 2; g.add(rung);
+    }
+    g.add(sack(0.55, 0.35, 0.9));
+    return g;
+  }
+
   /* ---------- scenes & pieces ---------- */
   var SCENES = [
     { id: 'creation', name: 'Creation', ref: 'Genesis 1:1',
       verse: 'In the beginning God created the heavens and the earth.',
       verseLines: ['\u201cIn the beginning God created', 'the heavens and the earth.\u201d'],
       completeMsg: 'Creation is complete \u2014 verse unlocked',
+      wow: '★ Cosmic dawn — “let there be light”',
+      momentMsg: 'Let there be light…', momentPiece: 'the sun',
+      focal: [-1.55, 2.85, -1.1], fxColor: 0xffd98f, fxColor2: 0x9adbe8,
       pieces: [
         { name: 'the sun', build: buildSun, target: [-1.55, 2.85, -1.1] },
         { name: 'the moon and stars', build: buildMoonStars, target: [1.6, 2.9, -1.05] },
@@ -1445,6 +2055,21 @@
       verse: 'The Lord God took the man and put him in the Garden of Eden to work it and take care of it.',
       verseLines: ['\u201cThe Lord God took the man and put him', 'in the Garden of Eden to work it', 'and take care of it.\u201d'],
       completeMsg: 'The Garden is complete \u2014 verse unlocked',
+      wow: '★ The garden blooms',
+      momentMsg: 'The garden blooms…', momentPiece: 'the tree of knowledge',
+      focal: [0, 2.1, -0.85], fxColor: 0xa8e68a, fxColor2: 0xffd98f,
+      theme: {
+        sky: [[0,'#1e4a6e'],[0.4,'#3a8a8a'],[0.68,'#8ac9a8'],[0.86,'#f2d98a'],[1,'#fff0c0']],
+        fog: 0x5a9a7a, fogNear: 16, fogFar: 48,
+        hemiSky: 0xd8f3d8, hemiGround: 0x3f6a3a, hemiInt: 1.2,
+        sunColor: 0xfff0b8, sunInt: 3.1, sunPos: [-6, 9, 5],
+        rimColor: 0x7ad8b8, rimInt: 0.9, exposure: 1.28,
+        hill: 0x2e6a4e, sea: 0x1e7a8a, discPos: [-9.5, 5.6, -16], discColor: 0xfff0b8,
+        grassTint: 0xb8f0a8, sandTint: 0xf7e8c0, water: 0x2e9db8, tableTint: 0xd8c8a8,
+        particle: 0xffe8a8, backdrop: 'trees', backdropColor: 0x2e7a4e, backdropColor2: 0x3f9a5e,
+        tuft: 0x3f9a44, flowerA: 0xe46a8a, flowerB: 0xf5c84c,
+        rock: 0x8a9a8a, rock2: 0x7a8a7a, bush: 0x2e8a44, bush2: 0x4eaa5e
+      },
       pieces: [
         { name: 'Adam', build: buildAdam, target: [-0.45, 0.52, 0.25] },
         { name: 'Eve', build: buildEve, target: [0.45, 0.52, 0.25] },
@@ -1455,12 +2080,38 @@
         { name: 'the river waves', build: buildWaves, target: [0, 0.3, 1.35], waves: true },
         { name: 'the dove', build: buildDove, target: [0.85, 2.45, -0.2], dove: true },
         { name: 'the sun', build: buildSun, target: [-1.5, 2.7, -1.05] },
-        { name: 'the mountains', build: buildMountain, target: [1.6, 0.28, -0.95] }
+        { name: 'the mountains', build: buildMountain, target: [1.6, 0.28, -0.95] },
+        { name: 'the waterfall', build: buildWaterfall, target: [-1.72, 0.4, -1.0] },
+        { name: 'the butterflies', build: buildButterflies, target: [-0.82, 1.9, 0.58] },
+        { name: 'the deer', build: buildDeer, target: [1.28, 0.55, 0.02], bounce: true },
+        { name: 'the fish', build: buildFish, target: [-1.18, 0.42, 1.38] },
+        { name: 'the birds', build: buildBirds, target: [-0.92, 2.52, 0.22] },
+        { name: 'the berry bushes', build: buildBerryBushes, target: [-0.98, 0.52, -0.88] },
+        { name: 'the bees and hive', build: buildBees, target: [0.18, 1.5, 0.78] },
+        { name: 'the frogs', build: buildFrogs, target: [1.68, 0.36, 1.28] },
+        { name: 'the peacock', build: buildPeacock, target: [-1.78, 0.52, 0.52], bounce: true },
+        { name: 'the vine arch', build: buildVineArch, target: [0, 0.52, -1.52] }
       ] },
     { id: 'noah', name: "Noah's Ark", ref: 'Genesis 9:13',
       verse: 'I set my rainbow in the cloud, and it will be for a sign of a covenant between me and the earth.',
       verseLines: ['\u201cI set my rainbow in the cloud,', 'and it will be for a sign of a covenant', 'between me and the earth.\u201d'],
       completeMsg: 'The ark is complete \u2014 verse unlocked',
+      wow: '★ The rainbow covenant',
+      momentMsg: 'The rainbow covenant shines…', momentPiece: 'the rainbow',
+      focal: [0, 2.5, -1.18], fxColor: 0x9adbe8, fxColor2: 0xffd98f,
+      theme: {
+        sky: [[0,'#24365e'],[0.38,'#4a6a9a'],[0.64,'#7aa8c9'],[0.84,'#e8b88a'],[1,'#f7d9a0']],
+        fog: 0x5a7a9e, fogNear: 16, fogFar: 47,
+        hemiSky: 0xcfe4ff, hemiGround: 0x3a5a4a, hemiInt: 1.15,
+        sunColor: 0xffdfae, sunInt: 3.0, sunPos: [6.5, 8.5, 4.5],
+        rimColor: 0x8ad8e8, rimInt: 1.0, exposure: 1.26,
+        hill: 0x3a5a7e, sea: 0x1e4a72, discPos: [9.5, 5.2, -16], discColor: 0xffdfae,
+        grassTint: 0xa8d8b8, sandTint: 0xe8d8b0, water: 0x2a6a9a, tableTint: 0xb8a888,
+        particle: 0xbfe8f7, backdrop: 'peaks', backdropColor: 0x3a4a72, backdropColor2: 0x4a5e86,
+        capColor: 0xf2f7ff,
+        tuft: 0x4e8a5e, flowerA: 0xffffff, flowerB: 0xf5c84c,
+        rock: 0x6b7a96, rock2: 0x7d8aa8, bush: 0x3f7a4e, bush2: 0x529a5e
+      },
       pieces: [
     { name: 'the ark hull',   build: buildHull,      target: [0, 0.92, -0.18] },
     { name: 'the cabin',      build: buildCabin,     target: [-0.12, 1.72, -0.18] },
@@ -1473,12 +2124,35 @@
     { name: 'the waves',      build: buildWaves,     target: [0, 0.3, 1.28] },
     { name: 'Mount Ararat',   build: buildMountain,  target: [-1.72, 0.28, -1.05] },
     { name: 'the rainbow',    build: buildRainbow,   target: [0, 0.62, -1.18] },
-    { name: 'the dove',       build: buildDove,      target: [0.78, 2.62, 0.32] }
+    { name: 'the dove',       build: buildDove,      target: [0.78, 2.62, 0.32] },
+    { name: 'the lions',      build: buildLions,     target: [-1.72, 0.55, -0.55] },
+    { name: 'the deer',       build: buildDeer,      target: [0.55, 0.55, 1.08] },
+    { name: 'the butterflies', build: buildButterflies, target: [-1.02, 2.0, 0.72] },
+    { name: 'the fish',       build: buildFish,      target: [1.38, 0.42, 1.48] },
+    { name: 'the whale',      build: buildWhale,     target: [-1.48, 0.38, 1.42] },
+    { name: 'the turtle and coral', build: buildTurtleCoral, target: [1.92, 0.34, 1.12] },
+    { name: 'the storm clouds', build: buildCloudPiece, target: [-0.88, 3.28, -1.28] },
+    { name: 'the crates and barrels', build: buildCrates, target: [1.98, 0.52, -0.28] }
       ] },
     { id: 'babel', name: 'Tower of Babel', ref: 'Genesis 11:9',
       verse: 'That is why it was called Babel \u2014 because there the Lord confused the language of the whole world.',
       verseLines: ['\u201cThat is why it was called Babel \u2014', 'because there the Lord confused', 'the language of the whole world.\u201d'],
       completeMsg: 'Babel is complete \u2014 verse unlocked',
+      wow: '★ The tower reaches the clouds',
+      momentMsg: 'The tower reaches the clouds…', momentPiece: 'the tower',
+      focal: [0, 2.75, -0.55], fxColor: 0xffb84d, fxColor2: 0xe4574d,
+      theme: {
+        sky: [[0,'#4a3a6e'],[0.36,'#9a5a6a'],[0.62,'#e08a5a'],[0.84,'#f7b879'],[1,'#ffe3a8']],
+        fog: 0xc98a62, fogNear: 15, fogFar: 45,
+        hemiSky: 0xffe0c0, hemiGround: 0x7a5230, hemiInt: 1.12,
+        sunColor: 0xffc37a, sunInt: 3.25, sunPos: [7, 8, 4],
+        rimColor: 0xe88a6a, rimInt: 0.85, exposure: 1.3,
+        hill: 0x8a5a4e, sea: 0x4a7a8a, discPos: [10, 4.8, -15.5], discColor: 0xffc37a,
+        grassTint: 0xd8c98a, sandTint: 0xf0c890, water: 0x3a8a9a, tableTint: 0xe0b888,
+        particle: 0xffd9a8, backdrop: 'city', backdropColor: 0x9a6a4e, backdropColor2: 0xb57a52,
+        tuft: 0xa8a05e, flowerA: 0xf08a3c, flowerB: 0xffffff,
+        rock: 0xa87a5e, rock2: 0x96704e, bush: 0x7a8a4e, bush2: 0x8a9a5e
+      },
       pieces: [
         { name: 'the tower', build: buildTower, target: [0, 0.52, -0.55] },
         { name: 'the bricks', build: buildBricks, target: [1.15, 0.52, 0.65] },
@@ -1489,12 +2163,38 @@
         { name: 'the sun', build: buildSun, target: [1.45, 2.75, -1.05] },
         { name: 'the sheep', build: buildSheep, target: [0.75, 0.55, 1.05], bounce: true },
         { name: 'the waves', build: buildWaves, target: [0, 0.3, 1.4], waves: true },
-        { name: 'the mountains', build: buildMountain, target: [-1.75, 0.28, -1.1] }
+        { name: 'the mountains', build: buildMountain, target: [-1.75, 0.28, -1.1] },
+        { name: 'the scaffold and crane', build: buildScaffold, target: [0.98, 0.52, -0.78] },
+        { name: 'the brick cart', build: buildBrickCart, target: [-0.58, 0.52, 1.08] },
+        { name: 'the barrels', build: buildBarrels, target: [1.88, 0.52, 0.58] },
+        { name: 'the grain sacks', build: buildSacks, target: [-1.88, 0.52, 0.98] },
+        { name: 'the donkey', build: buildDonkey, target: [-1.68, 0.52, 0.02], bounce: true },
+        { name: 'the camel', build: buildCamel, target: [-0.98, 0.52, -1.18], bounce: true },
+        { name: 'the goats', build: buildGoats, target: [1.08, 0.55, 1.18], bounce: true },
+        { name: 'the city houses', build: buildHouses, target: [-1.92, 0.5, -1.18] },
+        { name: 'the brick kiln', build: buildKiln, target: [0.88, 0.52, -1.38] },
+        { name: 'the birds', build: buildBirds, target: [0.78, 2.62, 0.48] }
       ] },
     { id: 'abraham', name: 'Abraham & Isaac', ref: 'Genesis 22:8',
       verse: 'Abraham answered, \u201cGod himself will provide the lamb for the burnt offering, my son.\u201d',
       verseLines: ['\u201cGod himself will provide the lamb', 'for the burnt offering, my son.\u201d'],
       completeMsg: 'Abraham & Isaac is complete \u2014 verse unlocked',
+      wow: '★ God himself will provide',
+      momentMsg: 'God himself will provide…', momentPiece: 'the altar',
+      focal: [0.65, 1.65, -0.15], fxColor: 0xffa84d, fxColor2: 0xffe3a8,
+      theme: {
+        sky: [[0,'#2a2a5e'],[0.36,'#6a4a7e'],[0.62,'#c97a7a'],[0.84,'#f2a879'],[1,'#ffd9a0']],
+        fog: 0x8a6a7e, fogNear: 16, fogFar: 47,
+        hemiSky: 0xf3d8e8, hemiGround: 0x5a4a3a, hemiInt: 1.08,
+        sunColor: 0xffb88a, sunInt: 3.1, sunPos: [-7, 7.5, 4.5],
+        rimColor: 0xb88ae8, rimInt: 1.0, exposure: 1.28,
+        hill: 0x5a4a72, sea: 0x3a5a8a, discPos: [-10, 4.6, -15.5], discColor: 0xffb88a,
+        grassTint: 0xc8d8a8, sandTint: 0xf0dcb8, water: 0x3a7a9a, tableTint: 0xc8b098,
+        particle: 0xffd9b8, backdrop: 'peaks', backdropColor: 0x5a4e7e, backdropColor2: 0x6e5e8e,
+        capColor: 0xffe8d8,
+        tuft: 0x7a9a5e, flowerA: 0xffffff, flowerB: 0xe46a8a,
+        rock: 0x7d748e, rock2: 0x8f86a2, bush: 0x5e7a4e, bush2: 0x6e8a5e
+      },
       pieces: [
         { name: 'Abraham', build: buildAbraham, target: [-0.75, 0.52, 0.35] },
         { name: 'Isaac', build: buildIsaac, target: [-0.15, 0.52, 0.55] },
@@ -1505,12 +2205,37 @@
         { name: 'the stars', build: buildStars, target: [0, 2.95, -1.2] },
         { name: 'the mountains', build: buildMountain, target: [-0.35, 0.28, -1.25] },
         { name: 'the flowers', build: buildFlowers, target: [0.35, 0.52, 1.1] },
-        { name: 'the sun', build: buildSun, target: [-1.55, 2.7, -1.0] }
+        { name: 'the sun', build: buildSun, target: [-1.55, 2.7, -1.0] },
+        { name: 'the donkey', build: buildDonkey, target: [-1.72, 0.52, 0.68], bounce: true },
+        { name: 'the camel', build: buildCamel, target: [1.88, 0.52, 0.12], bounce: true },
+        { name: 'the goats', build: buildGoats, target: [-0.98, 0.55, 1.18], bounce: true },
+        { name: 'the well', build: buildWell, target: [1.08, 0.5, -1.28] },
+        { name: 'the birds', build: buildBirds, target: [0.98, 2.52, 0.38] },
+        { name: 'the moon and stars', build: buildMoonStars, target: [1.62, 2.95, -1.05] },
+        { name: 'the dawn clouds', build: buildCloudPiece, target: [-0.78, 3.32, -1.32] },
+        { name: 'the berry bushes', build: buildBerryBushes, target: [0.18, 0.52, -0.88] },
+        { name: 'the stone path', build: buildStonePath, target: [0.98, 0.54, 1.32] },
+        { name: 'the firewood', build: buildFirewood, target: [-0.58, 0.52, -0.38] }
       ] },
     { id: 'joseph', name: 'Joseph', ref: 'Genesis 50:20',
       verse: 'You intended to harm me, but God intended it for good to accomplish what is now being done.',
       verseLines: ['\u201cYou intended to harm me, but God', 'intended it for good to accomplish', 'what is now being done.\u201d'],
       completeMsg: 'Joseph is complete \u2014 verse unlocked',
+      wow: '★ The stars bow down',
+      momentMsg: 'The stars bow down…', momentPiece: 'the stars',
+      focal: [0.55, 2.9, -1.15], fxColor: 0xffd98f, fxColor2: 0x8a9ae8,
+      theme: {
+        sky: [[0,'#1e3a6e'],[0.38,'#2e7a9a'],[0.64,'#7ac9b8'],[0.84,'#f2c979'],[1,'#ffe8a8']],
+        fog: 0x6aa89e, fogNear: 16, fogFar: 47,
+        hemiSky: 0xd8f0e8, hemiGround: 0x8a6a3a, hemiInt: 1.18,
+        sunColor: 0xffe0a8, sunInt: 3.2, sunPos: [7.5, 8.5, 4],
+        rimColor: 0x6ad8c9, rimInt: 0.95, exposure: 1.3,
+        hill: 0xa87a4e, sea: 0x1e6a8a, discPos: [10, 5.4, -15.5], discColor: 0xffe0a8,
+        grassTint: 0xb8e0a0, sandTint: 0xf7d898, water: 0x2a9db8, tableTint: 0xe8c898,
+        particle: 0xffe3a8, backdrop: 'pyramids', backdropColor: 0xc9975e, backdropColor2: 0xb5834e,
+        tuft: 0x6aa85e, flowerA: 0xf5c84c, flowerB: 0xe46a8a,
+        rock: 0xa88a68, rock2: 0x967a58, bush: 0x4e8a5e, bush2: 0x5e9a6e
+      },
       pieces: [
         { name: 'Joseph', build: buildJoseph, target: [-0.55, 0.52, 0.3] },
         { name: 'the coat of many colours', build: buildCoat, target: [0.35, 0.52, 0.35] },
@@ -1521,17 +2246,75 @@
         { name: 'the moon and stars', build: buildMoonStars, target: [-1.45, 2.75, -1.0] },
         { name: 'the sheep', build: buildSheep, target: [-0.95, 0.55, 0.95], bounce: true },
         { name: 'the palm trees', build: buildPalms, target: [0.15, 0.5, -0.85] },
-        { name: 'the sun', build: buildSun, target: [1.55, 2.7, -1.05] }
+        { name: 'the sun', build: buildSun, target: [1.55, 2.7, -1.05] },
+        { name: 'the camel', build: buildCamel, target: [-1.88, 0.52, 0.58], bounce: true },
+        { name: 'the wheat field', build: buildWheatField, target: [1.78, 0.52, 0.98] },
+        { name: 'the granary', build: buildGranary, target: [-0.78, 0.52, -1.18] },
+        { name: 'the grain cart', build: buildGrainCart, target: [0.88, 0.52, 1.28] },
+        { name: 'the grain sacks', build: buildSacks, target: [-1.68, 0.52, -1.08] },
+        { name: 'the goats', build: buildGoats, target: [-0.28, 0.55, -0.28], bounce: true },
+        { name: 'the birds', build: buildBirds, target: [-0.88, 2.55, 0.48] },
+        { name: 'the butterflies', build: buildButterflies, target: [0.98, 1.85, 0.58] },
+        { name: 'the fish', build: buildFish, target: [1.58, 0.42, 1.52] },
+        { name: 'the houses', build: buildHouses, target: [1.92, 0.5, -1.22] }
       ] }
   ];
   // Noah animation flags (waves / dove / bouncing animals)
   SCENES[2].pieces.forEach(function (d) {
     if (d.name === 'the waves') d.waves = true;
     if (d.name === 'the dove') d.dove = true;
-    if (d.name === 'the elephants' || d.name === 'the giraffes' || d.name === 'the sheep') d.bounce = true;
+    if (d.name === 'the elephants' || d.name === 'the giraffes' || d.name === 'the sheep' ||
+        d.name === 'the lions' || d.name === 'the deer') d.bounce = true;
   });
   var currentScene = SCENES[0];
   var completedScenes = {};
+  /* First load: main menu over a zoomed-out, assembled Creation
+     backdrop. menuBackdrop stays true until a puzzle is chosen (or
+     the menu is closed, which starts Creation) — the backdrop itself
+     is never a playable puzzle. */
+  var menuBackdrop = false, internalMenuClose = false;
+  function backdropDist() {
+    return defaultDist() * (window.innerWidth < 640 ? 1.05 : 1.12);
+  }
+  function setBackdropCamera() {
+    orbit.theta = 0; orbit.phi = 1.08; orbit.dist = backdropDist();
+    // offset the aim so the smaller Creation diorama peeks out beside
+    // and above the menu instead of hiding directly behind it
+    if (window.innerWidth >= 900) orbit.target.set(0.9, -0.25, 0);
+    else orbit.target.set(0, 0.75, 0);
+  }
+  /* Flat backdrop: shrink the diorama itself and park it left of the
+     menu (moving the camera back instead would put the viewer inside
+     Creation's ring of cosmic peaks). The peak/islet ring hides flat;
+     in VR it stays, far around the smaller scene. */
+  function applyBackdropVisuals() {
+    if (renderer.xr.isPresenting) return;
+    creationEnv.visible = false;
+    if (envRefs.hills) envRefs.hills.forEach(function (h) { h.visible = false; });
+    if (envRefs.seaMesh) envRefs.seaMesh.visible = false;
+    var narrow = window.innerWidth < 900;
+    world.position.set(narrow ? -0.8 : -3.35, 0.05, 0);
+    setSceneScale(0.55, true);
+  }
+  function exitMenuBackdrop() {
+    if (!menuBackdrop) return;
+    menuBackdrop = false;
+    document.body.classList.remove('menu-backdrop');
+    if (renderer.xr.isPresenting) {
+      world.position.set(0, 0.32, -1.55);
+      baseWorldScale = 0.52;
+      applySceneScale();
+    } else {
+      // glide in from outside the scene to the normal playing view:
+      // the diorama grows back to full size and recentres
+      world.position.set(0, -0.55, 0);
+      if (envRefs.hills) envRefs.hills.forEach(function (h) { h.visible = true; });
+      if (envRefs.seaMesh) envRefs.seaMesh.visible = true;
+      setSceneScale(1);
+      orbit.theta = 0; orbit.phi = 1.2; orbit.dist = defaultDist();
+      orbit.target.set(0, 0.55, 0);
+    }
+  }
   var scatterSlots = [
     [-2.45, 0.28, 1.35], [-1.55, 0.3, 2.15], [-0.5, 0.3, 2.5], [0.55, 0.3, 2.5],
     [1.6, 0.3, 2.1], [2.5, 0.28, 1.3], [-2.75, 0.3, 0.15], [2.78, 0.3, 0.1],
@@ -1540,16 +2323,25 @@
   var pieces = [], ghostMat = new THREE.MeshBasicMaterial({
     color: 0xffcf7d, transparent: true, opacity: 0.22, depthWrite: false
   });
+  function disposeGroup(root) {
+    root.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material && o.material !== ghostMat &&
+          typeof hoverOutlineMat !== 'undefined' && o.material !== hoverOutlineMat) {
+        o.material.dispose();
+      }
+    });
+  }
   function buildPieces(defs) {
     clearHover();
     pieces.forEach(function (p) {
       world.remove(p.group); world.remove(p.ghost);
       if (p.hoverOutline) world.remove(p.hoverOutline);
+      disposeGroup(p.group); disposeGroup(p.ghost);
     });
-    animated.waves = null; animated.dove = null;
-    animated.doveWings.length = 0; animated.palms.length = 0;
-    animated.animals.length = 0; animated.rainbowMats.length = 0;
-    animated.butterflies.length = 0; animated.waterfallFoam = null; animated.whaleSpout = null;
+    Object.keys(animated).forEach(function (k) {
+      if (Array.isArray(animated[k])) animated[k].length = 0; else animated[k] = null;
+    });
     pieces = defs.map(function (def, i) {
       var group = def.build();
       group.userData.pieceIndex = i;
@@ -1563,19 +2355,15 @@
       var bboxSize = bbox.getSize(new THREE.Vector3());
       var bboxCenter = bbox.getCenter(new THREE.Vector3());
       world.add(group);
-      var savedAnim = {
-        waves: animated.waves, dove: animated.dove,
-        wings: animated.doveWings.length, palms: animated.palms.length,
-        animals: animated.animals.length, rainbow: animated.rainbowMats.length,
-        butterflies: animated.butterflies.length,
-        foam: animated.waterfallFoam, spout: animated.whaleSpout
-      };
+      var savedAnim = {};
+      Object.keys(animated).forEach(function (k) {
+        savedAnim[k] = Array.isArray(animated[k]) ? animated[k].length : animated[k];
+      });
       var ghost = def.build();
-      animated.waves = savedAnim.waves; animated.dove = savedAnim.dove;
-      animated.doveWings.length = savedAnim.wings; animated.palms.length = savedAnim.palms;
-      animated.animals.length = savedAnim.animals; animated.rainbowMats.length = savedAnim.rainbow;
-      animated.butterflies.length = savedAnim.butterflies;
-      animated.waterfallFoam = savedAnim.foam; animated.whaleSpout = savedAnim.spout;
+      Object.keys(animated).forEach(function (k) {
+        if (Array.isArray(animated[k])) animated[k].length = savedAnim[k];
+        else animated[k] = savedAnim[k];
+      });
       ghost.traverse(function (o) {
         if (o.isMesh) { o.material = ghostMat; o.castShadow = false; o.receiveShadow = false; }
         o.userData.isGhost = true;
@@ -1625,6 +2413,8 @@
     if (window.speechSynthesis) speechSynthesis.cancel();
     doveFlight.active = false;
     resetCreationFx();
+    resetSceneMoment();
+    animated.glowMats.forEach(function (m) { m.emissiveIntensity = 0.8; });
     if (typeof trayPanel !== 'undefined' && trayPanel) trayPanel.visible = false;
     trayDrag = null;
     animated.rainbowMats.forEach(function (m) { m.emissiveIntensity = 0.18; });
@@ -1670,6 +2460,7 @@
   }
   function loadScene(id) {
     var found = SCENES.filter(function (sc) { return sc.id === id; })[0] || SCENES[0];
+    exitMenuBackdrop();
     currentScene = found;
     applySceneTheme(found);
     if (typeof setTrayGrid === 'function') setTrayGrid(found.pieces.length);
@@ -2233,6 +3024,11 @@
     return Math.round(THREE.MathUtils.clamp(current + dir * delta, min, max) * 100) / 100;
   }
   function adjustSetting(id, dir) {
+    // acting on the puzzle from Settings while the menu backdrop is up
+    // starts the backdrop scene first — the backdrop is display only
+    if (menuBackdrop && (id === 'grid' || id === 'solve' || id === 'scatter' || id === 'hint')) {
+      loadScene(currentScene.id);
+    }
     if (id === 'turn') {
       settings.turnMode = settings.turnMode === 'snap' ? 'smooth' : 'snap';
     } else if (id === 'snapAngle') {
@@ -2258,8 +3054,11 @@
     if (configOpen) drawConfig();
   }
   function toggleConfig(force) {
+    var wasOpen = configOpen;
     configOpen = typeof force === 'boolean' ? force : !configOpen;
-    if (configOpen && menuOpen) toggleMenu(false);
+    if (configOpen && menuOpen) {
+      internalMenuClose = true; toggleMenu(false); internalMenuClose = false;
+    }
     if (configOpen && renderer.xr.isPresenting) {
       // hang the panel in front of where the player is looking right now,
       // fixed to the rig so it stays put while they point at it
@@ -2277,6 +3076,8 @@
     var dom = document.getElementById('config');
     if (dom) dom.classList.toggle('show', configOpen && !renderer.xr.isPresenting);
     if (configOpen) { ensureAudio(); if (typeof syncConfigUI === 'function') syncConfigUI(); }
+    // closing Settings over the initial menu backdrop returns to the menu
+    if (!configOpen && wasOpen && menuBackdrop && !menuOpen) toggleMenu(true);
   }
   function configHitAt(ray) {
     raycaster.ray.copy(ray);
@@ -2388,7 +3189,9 @@
       g.fillStyle = '#cbbd97'; g.font = '34px Georgia, serif';
       g.fillText(String(i + 1) + '.', 56, cy + 2);
       g.fillStyle = '#f7ecd2'; g.font = '700 44px Georgia, serif';
-      g.fillText(sc.name, 120, cy + 2);
+      g.fillText(sc.name, 120, cy - 18);
+      g.fillStyle = '#ffd98f'; g.font = '30px Georgia, serif';
+      g.fillText((sc.wow || '') + ' · ' + sc.pieces.length + ' pieces', 120, cy + 28);
       g.textAlign = 'right';
       g.fillStyle = completedScenes[sc.id] ? '#b8e6a3' : '#cbbd97';
       g.font = '34px Georgia, serif';
@@ -2420,8 +3223,9 @@
         b.className = 'menuCard' + (sc.id === currentScene.id ? ' current' : '');
         b.innerHTML = '<span class="num">Puzzle ' + (i + 1) + ' · ' + sc.pieces.length + ' pieces</span>' +
           '<span class="name"></span><span class="ref"></span>' +
-          (sc.id === 'creation' ? '<span class="wow">★ Wow test — cosmic dawn</span>' : '') +
+          '<span class="wow"></span>' +
           (completedScenes[sc.id] ? '<span class="done">✓ Completed</span>' : '');
+        b.querySelector('.wow').textContent = sc.wow || '';
         b.querySelector('.name').textContent = sc.name;
         b.querySelector('.ref').textContent = sc.ref;
         b.addEventListener('click', function () {
@@ -2432,9 +3236,24 @@
       });
     }
     if (menuOpen && renderer.xr.isPresenting) drawMenu();
+    var playBtn = document.getElementById('menuPlayBtn');
+    if (playBtn) playBtn.textContent = menuBackdrop ? 'Play Creation' : 'Play current scene';
+    var solveBtn = document.getElementById('menuSolveBtn');
+    if (solveBtn) solveBtn.textContent = menuBackdrop ? 'SOLVE Creation' : 'SOLVE current scene';
   }
   function toggleMenu(force) {
-    menuOpen = typeof force === 'boolean' ? force : !menuOpen;
+    var wantOpen = typeof force === 'boolean' ? force : !menuOpen;
+    if (!wantOpen && menuBackdrop && !internalMenuClose) {
+      // closing the first-load menu starts the backdrop scene fresh —
+      // the assembled backdrop itself is never left as a dead puzzle
+      loadScene(currentScene.id);
+      menuOpen = false;
+      menuPanel.visible = false;
+      var dom0 = document.getElementById('mainMenu');
+      if (dom0) dom0.classList.remove('show');
+      return;
+    }
+    menuOpen = wantOpen;
     if (menuOpen) { ensureAudio(); menuSound(); toggleConfig(false); }
     if (menuOpen && renderer.xr.isPresenting) {
       var forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
@@ -2637,26 +3456,29 @@
     pulseHaptic(1, 160);
     setTimeout(function () { pulseHaptic(0.8, 140); }, 220);
     var isCreationMoment = currentScene.id === 'creation' && !reduced;
-    setTimeout(narrateVerse, isCreationMoment ? 3400 : 900);
+    var hasMoment = !reduced;
+    var momentSceneId = currentScene.id;
+    setTimeout(narrateVerse, hasMoment ? 3400 : 900);
     elapsedFrozen = startedAt ? (performance.now() - startedAt) / 1000 : 0;
     completeSound();
-    if (isCreationMoment) {
-      // signature moment first — "let there be light" — verse follows
-      creationMoment.active = true; creationMoment.t = 0;
+    if (hasMoment) {
+      // signature moment first — each scene's own — verse follows
+      if (isCreationMoment) { creationMoment.active = true; creationMoment.t = 0; }
+      else { sceneMoment.active = true; sceneMoment.t = 0; }
       versePlane.visible = false;
       setTimeout(function () {
-        if (finished && currentScene.id === 'creation') versePlane.visible = true;
+        if (finished && currentScene.id === momentSceneId) versePlane.visible = true;
       }, 3000);
-      showVRMessage('Let there be light…', 3000);
+      showVRMessage(currentScene.momentMsg || 'The scene comes alive…', 3000);
     } else versePlane.visible = true;
     doveFlight.active = !reduced; doveFlight.t = 0;
     animated.rainbowMats.forEach(function (m) { m.emissiveIntensity = 0.55; });
     document.getElementById('verseTime').textContent =
       startedAt ? 'Built in ' + fmtTime(elapsedFrozen) + '. The scene is alive — look around it in VR.' : 'The scene is alive — look around it in VR.';
     if (!renderer.xr.isPresenting) {
-      if (isCreationMoment) {
+      if (hasMoment) {
         setTimeout(function () {
-          if (finished && currentScene.id === 'creation' && !renderer.xr.isPresenting) {
+          if (finished && currentScene.id === momentSceneId && !renderer.xr.isPresenting) {
             document.getElementById('verse').classList.add('show');
           }
         }, 3200);
@@ -3065,14 +3887,23 @@
     vrHelp.classList.remove('show');
     vrBtn.textContent = 'Enter VR';
     setVRStatus();
-    world.position.set(0, 0.32, -1.55);
-    baseWorldScale = 0.52;
+    if (menuBackdrop) {
+      // menu first in VR too: Creation smaller and farther, outside it
+      world.position.set(0, 0.15, -2.35);
+      baseWorldScale = 0.38;
+      creationEnv.visible = currentScene.id === 'creation';
+      if (envRefs.hills) envRefs.hills.forEach(function (h) { h.visible = true; });
+      if (envRefs.seaMesh) envRefs.seaMesh.visible = true;
+    } else {
+      world.position.set(0, 0.32, -1.55);
+      baseWorldScale = 0.52;
+    }
     world.rotation.set(0, 0, 0);
     resetCameraRig();
     setSceneScale(1, true);
     toggleConfig(false);
     ensureAudio();
-    vrHint.visible = true;
+    vrHint.visible = !menuBackdrop;
     vrHint.material.opacity = 1;
     vrHintUntil = performance.now() + 14000;
     document.getElementById('verse').classList.remove('show');
@@ -3095,7 +3926,14 @@
     resetCameraRig();
     setSceneScale(1, true);
     toggleConfig(false);
-    toggleMenu(false);
+    if (menuBackdrop) {
+      // back to the flat main menu over the zoomed-out backdrop
+      menuOpen = true; menuPanel.visible = false;
+      document.getElementById('mainMenu').classList.add('show');
+      setBackdropCamera();
+      applyBackdropVisuals();
+      refreshMenuCards();
+    } else toggleMenu(false);
     vrMsg.visible = false;
     snapCamera();
     vrHint.visible = false;
@@ -3277,10 +4115,12 @@
     ensureAudio(); menuSound(); toggleMenu(false);
   });
   document.getElementById('menuVRBtn').addEventListener('click', function () {
-    ensureAudio(); menuSound(); toggleMenu(false); vrBtn.click();
+    // keep the menu open: entering VR lands on the menu in-headset too,
+    // and if VR is refused the menu (and its help card) is still here
+    ensureAudio(); menuSound(); vrBtn.click();
   });
   document.getElementById('menuSettingsBtn').addEventListener('click', function () {
-    toggleMenu(false); toggleConfig(true);
+    toggleConfig(true);
   });
   document.getElementById('assistBtn').addEventListener('click', function () {
     ensureAudio();
@@ -3370,7 +4210,9 @@
   document.getElementById('cfgScatter').addEventListener('click', function () { adjustSetting('scatter', 0); });
   document.getElementById('cfgHint').addEventListener('click', function () { adjustSetting('hint', 0); });
   document.getElementById('cfgResetView').addEventListener('click', function () {
-    resetView(); toast('Camera and puzzle size reset'); syncConfigUI();
+    if (menuBackdrop) setBackdropCamera();
+    else resetView();
+    toast('Camera and puzzle size reset'); syncConfigUI();
   });
   document.getElementById('cfgClose').addEventListener('click', function () { toggleConfig(false); });
   syncConfigUI();
@@ -3413,6 +4255,10 @@
     if (configOpen && e.key !== 'Escape' &&
         /INPUT|SELECT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName || '')) return;
     var k = e.key;
+    if (menuBackdrop && (k === 'g' || k === 'G' || k === 'v' || k === 'V')) {
+      loadScene(currentScene.id); // grid/SOLVE start the backdrop scene
+      internalMenuClose = true; toggleMenu(false); internalMenuClose = false;
+    }
     var handled = true;
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') viewActions.left();
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') viewActions.right();
@@ -3436,7 +4282,28 @@
 
   /* ---------- main loop ---------- */
   var clock = new THREE.Clock();
+  /* First load is the main menu, not a puzzle: Creation assembled as
+     a backdrop, camera zoomed out so the scene sits smaller in front
+     of you and you are outside it, HUD hidden until a scene is
+     chosen. Choosing any card (Creation included) starts that puzzle
+     fresh and glides the camera in. */
   loadScene('creation');
+  menuBackdrop = true;
+  document.body.classList.add('menu-backdrop');
+  pieces.forEach(function (p) {
+    p.placed = true; p.inGrid = false; p.gridAnim = null; p.floating = false;
+    p.group.position.copy(p.target);
+    p.group.rotation.set(0, 0, 0);
+    p.group.scale.setScalar(1);
+    p.ghost.visible = false;
+  });
+  placedCount = pieces.length;
+  startedAt = null; finished = false; elapsedFrozen = null;
+  updateHUD();
+  applyBackdropVisuals();
+  setBackdropCamera();
+  snapCamera();
+  refreshMenuCards();
   toggleMenu(true);
 
   function animate() {
@@ -3596,10 +4463,46 @@
         animated.palms.forEach(function (top, i) {
           top.rotation.z = Math.sin(t * 1.1 + i * 1.7) * 0.045;
         });
+        // flames flicker, wings flap — in every scene that has them
+        var flameBoost = sceneMoment.active ? 1.7 : 1;
+        animated.flames.forEach(function (f, i) {
+          var flick = 1 + Math.sin(t * 9 + i * 2.1) * 0.16 + Math.sin(t * 23 + i) * 0.07;
+          f.scale.set(2 - flick > 0 ? 1 / Math.sqrt(flick) : 1, flick * flameBoost, 1 / Math.sqrt(flick));
+          if (f.userData.baseY != null) f.position.y = f.userData.baseY + Math.sin(t * 7 + i) * 0.012;
+        });
+        animated.flapWings.forEach(function (w) {
+          var flap = w.userData.side *
+            (0.15 + Math.sin(t * (w.userData.speed || 7) + (w.userData.phase || 0)) * 0.65);
+          if (w.userData.axis === 'z') w.rotation.z = flap; else w.rotation.x = flap;
+        });
+        animated.butterflies.forEach(function (w) {
+          w.rotation.z = w.userData.side *
+            (0.2 + Math.sin(t * 13 + w.userData.phase) * 0.8);
+        });
+        var bfPiece2 = pieces.filter(function (pp) { return pp.def.name === 'the butterflies'; })[0];
+        if (bfPiece2 && bfPiece2.placed && !bfPiece2.anim && !menuBackdrop) {
+          bfPiece2.group.position.set(
+            bfPiece2.target.x + Math.sin(t * 0.6) * 0.22,
+            bfPiece2.target.y + Math.sin(t * 1.4) * 0.1,
+            bfPiece2.target.z + Math.cos(t * 0.45) * 0.16);
+        }
+        if (animated.waterfallFoam) {
+          animated.waterfallFoam.scale.y = 1 + Math.sin(t * 5.2) * 0.16;
+          animated.waterfallFoam.position.y = Math.sin(t * 3.4) * 0.015;
+        }
+        if (animated.whaleSpout) {
+          animated.whaleSpout.position.y = 0.24 + Math.abs(Math.sin(t * 1.9)) * 0.07;
+          animated.whaleSpout.scale.setScalar(0.92 + Math.abs(Math.sin(t * 1.9)) * 0.22);
+        }
+        if (currentEnvParticles) {
+          currentEnvParticles.rotation.y = t * (sceneMoment.active ? 0.2 : 0.04);
+          currentEnvParticles.position.y = Math.sin(t * 0.6) * 0.08;
+          currentEnvParticles.material.opacity = sceneMoment.active ? 1 : 0.78;
+        }
         if (finished) {
           pieces.forEach(function (p, i) {
             if (p.def.bounce && p.placed && !p.anim) {
-              p.group.position.y = p.target.y + Math.abs(Math.sin(t * 2.4 + i)) * (creationMoment.active ? 0.11 : 0.045);
+              p.group.position.y = p.target.y + Math.abs(Math.sin(t * 2.4 + i)) * ((creationMoment.active || sceneMoment.active) ? 0.11 : 0.045);
             }
           });
           motes.material.opacity = Math.min(0.85, motes.material.opacity + dt * 0.5);
@@ -3640,25 +4543,6 @@
             creationFireflies.rotation.y = t * (creationMoment.active ? 0.22 : 0.045);
             creationFireflies.position.y = Math.sin(t * 0.7) * 0.09;
             creationFireflies.material.opacity = creationMoment.active ? 1 : 0.8;
-          }
-          animated.butterflies.forEach(function (w) {
-            w.rotation.z = w.userData.side *
-              (0.2 + Math.sin(t * 13 + w.userData.phase) * 0.8);
-          });
-          var bfPiece = pieces.filter(function (pp) { return pp.def.name === 'the butterflies'; })[0];
-          if (bfPiece && bfPiece.placed && !bfPiece.anim) {
-            bfPiece.group.position.set(
-              bfPiece.target.x + Math.sin(t * 0.6) * 0.22,
-              bfPiece.target.y + Math.sin(t * 1.4) * 0.1,
-              bfPiece.target.z + Math.cos(t * 0.45) * 0.16);
-          }
-          if (animated.waterfallFoam) {
-            animated.waterfallFoam.scale.y = 1 + Math.sin(t * 5.2) * 0.16;
-            animated.waterfallFoam.position.y = Math.sin(t * 3.4) * 0.015;
-          }
-          if (animated.whaleSpout) {
-            animated.whaleSpout.position.y = 0.24 + Math.abs(Math.sin(t * 1.9)) * 0.07;
-            animated.whaleSpout.scale.setScalar(0.92 + Math.abs(Math.sin(t * 1.9)) * 0.22);
           }
         }
         if (creationMoment.active) {
@@ -3705,6 +4589,55 @@
             creationFx.rays.forEach(function (r) { r.material.opacity = 0.11; });
             if (creationWaterMat) creationWaterMat.uniforms.uGlow.value = 0;
             if (sunPiece) { sunPiece.group.scale.setScalar(1); sunPiece.group.rotation.z = 0; }
+          }
+        }
+      }
+      /* ----- signature moment for the other five scenes ----- */
+      if (sceneMoment.active) {
+        sceneMoment.t += dt;
+        var smt = sceneMoment.t;
+        var sBurstK = Math.min(1, smt / 1.4);
+        if (sceneFx.burst) {
+          sceneFx.burst.scale.setScalar(1 + sBurstK * 7);
+          sceneFx.burst.material.opacity =
+            Math.sin(Math.min(1, smt / 3.2) * Math.PI) * 0.92;
+        }
+        var sRayGlow = smt < 1.2 ? (smt / 1.2) * 0.3
+          : Math.max(0.07, 0.3 - (smt - 1.2) * 0.04);
+        sceneFx.rays.forEach(function (r, ri) {
+          r.material.opacity = sRayGlow * (0.75 + Math.sin(t * 2.4 + ri) * 0.25);
+        });
+        sceneFx.rings.forEach(function (ring, ri) {
+          var rt2 = (smt - ri * 0.45) / 3.4;
+          if (rt2 < 0 || rt2 > 1) { ring.material.opacity = 0; return; }
+          ring.scale.setScalar(0.4 + rt2 * 3.6);
+          ring.material.opacity = Math.sin(rt2 * Math.PI) * 0.72;
+          ring.rotation.z = t * 0.25 + ri;
+        });
+        var glowK = Math.sin(Math.min(1, smt / 3) * Math.PI);
+        animated.rainbowMats.forEach(function (m) {
+          m.emissiveIntensity = 0.55 + glowK * 0.7;
+        });
+        animated.glowMats.forEach(function (m) {
+          m.emissiveIntensity = 0.8 + glowK * 1.6;
+        });
+        var momentPiece = pieces.filter(function (pp) {
+          return pp.def.name === currentScene.momentPiece;
+        })[0];
+        if (momentPiece && !momentPiece.anim) {
+          momentPiece.group.scale.setScalar(
+            1 + Math.sin(Math.min(1, smt / 2.6) * Math.PI) * 0.26);
+          if (currentScene.id === 'joseph') {
+            momentPiece.group.rotation.z =
+              Math.sin(smt * 1.1) * 0.14 * Math.sin(Math.min(1, smt / 3) * Math.PI);
+          }
+        }
+        if (smt > 8) {
+          resetSceneMoment();
+          animated.glowMats.forEach(function (m) { m.emissiveIntensity = 0.8; });
+          if (momentPiece) {
+            momentPiece.group.scale.setScalar(1);
+            momentPiece.group.rotation.z = 0;
           }
         }
       }
