@@ -170,7 +170,7 @@
 </style>
 </head>
 <body>
-<div id="scene" aria-label="3D Noah's Ark puzzle. Drag pieces onto their golden outlines. Drag the background to move the camera around the scene, pinch or scroll to zoom the view in or out, two-finger drag or the Camera pad to move the camera left, right, up and down."></div>
+<div id="scene" aria-label="3D Noah's Ark puzzle. Drag pieces onto their golden outlines. Drag the background to move the camera around the scene, pinch or scroll to make the puzzle bigger or smaller, two-finger drag or the Camera pad to move the camera left, right, up and down."></div>
 
 <header class="hud" id="topbar">
   <div id="title">
@@ -187,7 +187,7 @@
 
 <div class="hud" id="howto">
   <strong>How to play</strong><br>
-  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch or scroll is a true <strong>zoom</strong> (the view magnifies, you don't move), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to line every unplaced piece up on a tray, <strong>C</strong> for Settings. In VR, like a first-person shooter: <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece, up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to zoom in, <strong>X</strong> to zoom out (a real lens zoom, not walking closer). <strong>A</strong> gathers pieces to the grid tray, <strong>B</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
+  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. Dropped pieces <strong>float where you leave them</strong>. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch, scroll or <strong>+ / −</strong> makes the <strong>puzzle itself bigger or smaller</strong> (you stay put), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to summon the floating grid tray — every unplaced piece flies back to its cell. Drag the tray by its <strong>gold bar</strong> to park it wherever suits; <strong>C</strong> opens Settings. In VR, like a first-person shooter: <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece (or the tray), up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to make the puzzle bigger, <strong>X</strong> to make it smaller. <strong>A</strong> summons the grid tray, <strong>B</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
   <div class="road">Finish the scene and it comes alive, unlocking its verse. Next scenes: Bethlehem · The Empty Tomb.</div>
 </div>
 
@@ -237,12 +237,12 @@
     <input id="cfgTurnSpeed" type="range" aria-label="Smooth turn speed" min="0.6" max="2.6" step="0.2"><span class="val" id="cfgTurnSpeedVal"></span></div>
   <div class="row"><label for="cfgMoveSpeed">Move speed (left stick)</label>
     <input id="cfgMoveSpeed" type="range" aria-label="Move speed" min="0.5" max="2" step="0.25"><span class="val" id="cfgMoveSpeedVal"></span></div>
-  <div class="row"><label for="cfgZoomSpeed">Zoom speed (Y / X)</label>
-    <input id="cfgZoomSpeed" type="range" aria-label="Zoom speed" min="0.5" max="2" step="0.25"><span class="val" id="cfgZoomSpeedVal"></span></div>
+  <div class="row"><label for="cfgSizeSpeed">Puzzle size speed (Y / X)</label>
+    <input id="cfgSizeSpeed" type="range" aria-label="Puzzle size speed" min="0.5" max="2" step="0.25"><span class="val" id="cfgSizeSpeedVal"></span></div>
   <div class="row"><label for="cfgPushPull">Push / pull speed (held piece)</label>
     <input id="cfgPushPull" type="range" aria-label="Push pull speed" min="0.5" max="2" step="0.25"><span class="val" id="cfgPushPullVal"></span></div>
-  <div class="row"><label>Zoom level</label><span class="val" id="cfgZoomVal">1.0×</span>
-    <button id="cfgZoomReset" type="button">Reset zoom</button></div>
+  <div class="row"><label>Puzzle size</label><span class="val" id="cfgSizeVal">1.0×</span>
+    <button id="cfgSizeReset" type="button">Reset size</button></div>
   <div class="actions">
     <button id="cfgGrid" type="button">Gather pieces to grid</button>
     <button id="cfgScatter" type="button">Shuffle pieces</button>
@@ -263,8 +263,8 @@
       <button type="button" class="padDown" data-view="down" aria-label="Move camera down" title="Move camera down (↓)">↓</button>
     </div>
     <div class="zoomCol">
-      <button type="button" data-view="zoomIn" aria-label="Zoom in" title="Zoom in — magnify the view (+)">+</button>
-      <button type="button" data-view="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <button type="button" data-view="zoomIn" aria-label="Make puzzle bigger" title="Make the puzzle bigger (+)">+</button>
+      <button type="button" data-view="zoomOut" aria-label="Make puzzle smaller" title="Make the puzzle smaller (−)">−</button>
     </div>
   </div>
 </nav>
@@ -325,44 +325,37 @@
     snapAngle: 30,         // degrees per snap
     turnSpeed: 1.4,        // rad/s at full push, smooth mode
     moveSpeed: 1,          // multiplier: left stick + rise/sink
-    zoomSpeed: 1,          // multiplier: Y / X zoom
+    sizeSpeed: 1,          // multiplier: Y / X puzzle size
     pushPullSpeed: 1       // multiplier: right stick up/down while holding
   };
 
-  /* Zoom is a true lens zoom: it magnifies the view (narrows the field of
-     view) without moving the player one step nearer or farther. Walking
-     closer is the left stick / W-S dolly — a different thing entirely.
-     Flat, camera.zoom does it. In VR the headset owns the projection, so
-     scene.onBeforeRender scales the projection matrices three.js copied
-     from the headset views that frame (it re-copies them every frame, so
-     the scale never compounds). */
-  var zoomLevel = 1, ZOOM_MIN = 0.6, ZOOM_MAX = 3;
-  function setZoom(level) {
-    zoomLevel = THREE.MathUtils.clamp(level, ZOOM_MIN, ZOOM_MAX);
-    if (!renderer.xr.isPresenting) {
-      camera.zoom = zoomLevel;
-      camera.updateProjectionMatrix();
+  /* "Zoom" here resizes the puzzle object itself — Y / pinch / scroll
+     make the whole scene bigger or smaller around its own centre while
+     the player stays exactly where they are. It never touches the field
+     of view: FOV zoom in a headset fights the eyes' own sense of scale
+     and is a fast route to nausea. Walking nearer/farther is the left
+     stick / W-S dolly — a different thing entirely. The tray, sky and
+     hills are not part of the puzzle object, so they keep their size. */
+  var baseWorldScale = 1;        // 1 flat, 0.52 in VR (set on session start/end)
+  var sceneScale = 1, sceneScaleTarget = 1;
+  var SCENE_SCALE_MIN = 0.5, SCENE_SCALE_MAX = 1.5;
+  function applySceneScale() {
+    if (typeof world !== 'undefined' && world) {
+      world.scale.setScalar(baseWorldScale * sceneScale);
     }
+  }
+  function setSceneScale(level, snap) {
+    sceneScaleTarget = THREE.MathUtils.clamp(level, SCENE_SCALE_MIN, SCENE_SCALE_MAX);
+    if (snap || reduced) { sceneScale = sceneScaleTarget; applySceneScale(); }
     if (typeof syncConfigUI === 'function') syncConfigUI();
   }
-  function zoomBy(factor) { setZoom(zoomLevel * factor); }
-  scene.onBeforeRender = function (rendererArg, sceneArg, cam) {
-    if (!renderer.xr.isPresenting || zoomLevel === 1) return;
-    function scaleProj(c) {
-      var e = c.projectionMatrix.elements;
-      e[0] *= zoomLevel; e[5] *= zoomLevel;   // focal lengths: narrower FOV
-      e[8] *= zoomLevel; e[9] *= zoomLevel;   // off-centre terms stay centred
-      c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    }
-    scaleProj(cam); // combined camera: frustum culling uses the zoomed view
-    if (cam.cameras) cam.cameras.forEach(scaleProj); // each eye
-  };
+  function resizeSceneBy(factor) { setSceneScale(sceneScaleTarget * factor); }
 
   /* Camera movement, always camera-first: input moves the camera the way
      it points and the scene responds, never the other way round. Dolly
-     nearer/farther (W / S) is separate from zoom (pinch / wheel / + −);
-     move left-right-up-down (two-finger drag / right-drag / keys / Camera
-     pad) along the camera's own right and up axes. */
+     nearer/farther (W / S) is separate from resizing the puzzle
+     (pinch / wheel / + −); move left-right-up-down (two-finger drag /
+     right-drag / keys / Camera pad) along the camera's own axes. */
   function defaultDist() { return window.innerWidth < 640 ? 16.8 : 9.8; }
   function dollyBy(factor) {
     orbit.dist = THREE.MathUtils.clamp(orbit.dist * factor, 4.2, 18);
@@ -381,13 +374,13 @@
   function panByPixels(dx, dy) {
     // dragging moves the camera with the fingers: drag right and the
     // camera travels right, drag up and it rises (scene shifts opposite)
-    var scale = orbit.dist * 0.0016 / zoomLevel; // zoomed in: finer moves
+    var scale = orbit.dist * 0.0016;
     panBy(dx * scale, -dy * scale);
   }
   function resetView() {
     orbit.theta = 0; orbit.phi = 1.2; orbit.dist = defaultDist();
     orbit.target.set(0, 0.55, 0);
-    setZoom(1);
+    setSceneScale(1);
     applyOrbit();
   }
 
@@ -748,7 +741,8 @@
       def: def, group: group, ghost: ghost,
       target: new THREE.Vector3().fromArray(def.target),
       placed: false, anim: null, homeY: 0.3,
-      inGrid: false, gridScale: 1,
+      inGrid: false, gridScale: 1, gridIndex: -1, gridAnim: null,
+      floating: false, floatBaseY: 0.3, floatPhase: i * 1.37,
       bboxCenter: bbox.getCenter(new THREE.Vector3()),
       bboxMax: Math.max(bboxSize.x, bboxSize.y, bboxSize.z, 0.001)
     });
@@ -766,6 +760,7 @@
     var slots = shuffle(scatterSlots.slice());
     pieces.forEach(function (p, i) {
       p.placed = false; p.anim = null; p.inGrid = false;
+      p.gridAnim = null; p.gridIndex = -1; p.floating = false;
       p.group.visible = true; p.ghost.visible = true;
       p.group.position.fromArray(slots[i]);
       p.homeY = slots[i][1];
@@ -775,6 +770,7 @@
     placedCount = 0; startedAt = null; finished = false; elapsedFrozen = null;
     doveFlight.active = false;
     if (typeof trayPanel !== 'undefined' && trayPanel) trayPanel.visible = false;
+    traySummoned = false; trayDrag = null;
     animated.rainbowMats.forEach(function (m) { m.emissiveIntensity = 0.18; });
     versePlane.visible = false;
     document.getElementById('verse').classList.remove('show');
@@ -817,9 +813,9 @@
     g.fillText('Holding a piece: right stick up / down pushes / pulls it', 512, 140);
     g.fillText('Left stick — strafe · forward / back', 512, 210);
     g.fillText('Right stick ◀ ▶ — snap turn · up / down — rise / sink', 512, 280);
-    g.fillText('Hold Y to zoom in · X to zoom out (true zoom)', 512, 350);
-    g.fillText('A — gather pieces to grid · B — hint', 512, 420);
-    g.fillText('Left menu button (or click left stick) — Settings', 512, 490);
+    g.fillText('Hold Y — puzzle bigger · X — puzzle smaller', 512, 350);
+    g.fillText('A — summon grid, pieces fly back · B — hint', 512, 420);
+    g.fillText('Drag the grid gold bar to move it · menu — Settings', 512, 490);
     var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     var m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.37),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
@@ -858,10 +854,20 @@
     vrMsgUntil = performance.now() + (ms || 2600);
   }
 
-  /* ---------- pieces grid tray: every unplaced piece, lined up outside
-     the scene on a shelf summoned in front of the player (A button in VR,
-     Pieces grid / G flat), so a lost piece is always one grab away. ---- */
-  var TRAY_W = 1.76, TRAY_H = 1.28, TRAY_TITLE = 0.18;
+  /* ---------- pieces grid tray: a floating shelf for every unplaced
+     piece, summoned off to the player's left — clear of the puzzle, so
+     it never clips through it — and draggable by its gold bar (or any
+     part of the panel not covered by a piece) to wherever suits. It
+     stays where it is parked; summoning it again (A in VR, Pieces grid
+     / G flat) flies every unplaced piece back to its cell on the tray
+     wherever the tray currently is. Only if the tray was never summoned
+     in this mode, or has been left behind/out of reach, does summoning
+     bring it back to the left-hand spot. Pieces in cells are re-laid
+     out every frame from the tray's live transform, so they ride along
+     while the tray is dragged and stay put in their cells while the
+     puzzle is resized around them. ---- */
+  var TRAY_W = 1.53, TRAY_H = 1.11, TRAY_TITLE = 0.16;
+  var traySummoned = false, trayMode = '', trayDrag = null;
   var trayPanel = (function () {
     var c = document.createElement('canvas'); c.width = 1024; c.height = 744;
     var g = c.getContext('2d');
@@ -869,8 +875,11 @@
     if (g.roundRect) g.roundRect(6, 6, 1012, 732, 36); else g.rect(6, 6, 1012, 732);
     g.fill();
     g.strokeStyle = '#c9974f'; g.lineWidth = 5; g.stroke();
-    g.fillStyle = '#f0b95e'; g.font = '700 44px Georgia, serif'; g.textAlign = 'center';
-    g.fillText('Pieces grid — grab one', 512, 68);
+    g.textAlign = 'center';
+    g.fillStyle = '#f0b95e'; g.font = '700 42px Georgia, serif';
+    g.fillText('Pieces grid', 512, 50);
+    g.fillStyle = '#cbbd97'; g.font = '30px Georgia, serif';
+    g.fillText('grab a piece · drag the gold bar to move the tray', 512, 90);
     var titlePx = TRAY_TITLE / TRAY_H * 744, cellW = 1024 / 4, cellH = (744 - titlePx) / 3;
     g.strokeStyle = 'rgba(240,185,94,0.4)'; g.lineWidth = 3;
     for (var col = 0; col < 4; col++) for (var row = 0; row < 3; row++) {
@@ -883,62 +892,229 @@
     var m = new THREE.Mesh(new THREE.PlaneGeometry(TRAY_W, TRAY_H),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     m.visible = false; m.renderOrder = 1;
+    // solid backing so the tray is a real object floating in the room:
+    // it occludes whatever is behind it instead of letting the puzzle
+    // show through and visually clip the pieces in the cells
+    var backing = mesh(new THREE.BoxGeometry(TRAY_W, TRAY_H, 0.05), mat(0x16224a, 0.9), 0, 0, -0.04);
+    backing.castShadow = false; backing.receiveShadow = false;
+    m.add(backing);
+    // gold grab bar across the top — the handle for dragging the tray
+    var bar = mesh(new THREE.BoxGeometry(TRAY_W * 0.58, 0.07, 0.07),
+      mat(0xc9974f, 0.4, { metalness: 0.35 }), 0, TRAY_H / 2 + 0.055, 0);
+    bar.castShadow = false; bar.receiveShadow = false;
+    m.add(bar);
+    [-0.32, 0.32].forEach(function (fx) {
+      var post = mesh(new THREE.BoxGeometry(0.045, 0.09, 0.045),
+        mat(0xc9974f, 0.4, { metalness: 0.35 }), fx * TRAY_W, TRAY_H / 2 + 0.01, 0);
+      post.castShadow = false; post.receiveShadow = false;
+      m.add(post);
+    });
     scene.add(m); return m;
   })();
   function updateTrayVisibility() {
     trayPanel.visible = pieces.some(function (p) { return p.inGrid; });
   }
-  function gatherToGrid() {
+  /* Where a piece's cell sits right now, expressed in puzzle-local
+     coordinates (pieces stay children of world; this converts through
+     both live transforms, so tray drags and puzzle resizing are both
+     absorbed here). Pieces float 0.21 in front of the panel face so
+     even the deepest piece clears it — no clipping into the tray. */
+  function trayCellLocal(p) {
+    var col = p.gridIndex % 4, row = Math.floor(p.gridIndex / 4);
+    var slot = new THREE.Vector3(
+      -TRAY_W / 2 + (TRAY_W / 4) * (col + 0.5),
+      TRAY_H / 2 - TRAY_TITLE - ((TRAY_H - TRAY_TITLE) / 3) * (row + 0.5),
+      0.21
+    );
+    trayPanel.updateMatrixWorld(true);
+    world.updateMatrixWorld(true);
+    var worldQuatInv = world.getWorldQuaternion(new THREE.Quaternion()).invert();
+    var quat = worldQuatInv.multiply(trayPanel.getWorldQuaternion(new THREE.Quaternion()));
+    var cellWorld = Math.min(TRAY_W / 4, (TRAY_H - TRAY_TITLE) / 3) * trayPanel.scale.x;
+    var scale = THREE.MathUtils.clamp(
+      (cellWorld * 0.86) / (p.bboxMax * world.scale.x), 0.05, 1);
+    var pos = world.worldToLocal(trayPanel.localToWorld(slot));
+    pos.sub(p.bboxCenter.clone().multiplyScalar(scale).applyQuaternion(quat));
+    return { pos: pos, quat: quat, scale: scale };
+  }
+  function layoutTrayPieces() {
+    if (!trayPanel.visible) return;
+    pieces.forEach(function (p) {
+      if (!p.inGrid || p.gridAnim || p.gridIndex < 0) return;
+      var cell = trayCellLocal(p);
+      p.group.position.copy(cell.pos);
+      p.group.quaternion.copy(cell.quat);
+      p.group.scale.setScalar(cell.scale);
+      p.gridScale = cell.scale;
+    });
+  }
+  function updateGridFlights(dt) {
+    pieces.forEach(function (p) {
+      if (!p.gridAnim) return;
+      var a = p.gridAnim;
+      a.t += dt;
+      if (a.t < 0) return; // staggered launch: still floating where dropped
+      var k = Math.min(1, a.t / a.dur);
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // ease in-out
+      var cell = trayCellLocal(p); // destination follows the tray live
+      p.group.position.lerpVectors(a.fromPos, cell.pos, e);
+      p.group.position.y += Math.sin(e * Math.PI) * 0.22; // gentle arc
+      p.group.quaternion.slerpQuaternions(a.fromQuat, cell.quat, e);
+      p.group.scale.setScalar(a.fromScale + (cell.scale - a.fromScale) * e);
+      if (k >= 1) { p.gridAnim = null; p.gridScale = cell.scale; }
+    });
+  }
+  function positionTrayLeft() {
+    var presenting = renderer.xr.isPresenting;
+    if (presenting) {
+      var head = new THREE.Vector3(); camera.getWorldPosition(head);
+      var forward = new THREE.Vector3(); camera.getWorldDirection(forward);
+      forward.y = 0;
+      if (forward.lengthSq() < 0.001) forward.set(0, 0, -1);
+      forward.normalize();
+      var right = new THREE.Vector3(-forward.z, 0, forward.x);
+      // off to the left and a little closer than the puzzle, floating
+      // at chest height — beside the scene, never inside it
+      var anchor = head.clone().addScaledVector(forward, 1.05).addScaledVector(right, -1.18);
+      anchor.y = head.y - 0.14;
+      trayPanel.position.copy(anchor);
+      trayPanel.scale.setScalar(1);
+      trayPanel.lookAt(head);
+    } else {
+      var camPos = camera.position.clone();
+      var towardCam = camPos.clone().sub(orbit.target); towardCam.y = 0;
+      if (towardCam.lengthSq() < 0.001) towardCam.set(0, 0, 1);
+      towardCam.normalize();
+      camera.updateMatrixWorld();
+      var camRight = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+      camRight.y = 0;
+      if (camRight.lengthSq() < 0.001) camRight.set(1, 0, 0);
+      camRight.normalize();
+      var narrow = window.innerWidth / Math.max(window.innerHeight, 1) < 0.8;
+      // left of the puzzle and nearer the camera, sized to stay fully
+      // on screen even in a narrow phone view
+      var anchorF = orbit.target.clone()
+        .addScaledVector(camRight, narrow ? -1.05 : -2.35)
+        .addScaledVector(towardCam, narrow ? 4.6 : 3.2);
+      anchorF.y = narrow ? 1.0 : 0.9;
+      trayPanel.position.copy(anchorF);
+      trayPanel.scale.setScalar(narrow ? 1.0 : 1.35);
+      trayPanel.lookAt(camPos);
+    }
+    traySummoned = true;
+    trayMode = presenting ? 'vr' : 'flat';
+    trayPanel.updateMatrixWorld(true);
+  }
+  function trayLost() {
+    // parked tray is fine wherever the player left it, unless it ended
+    // up behind them or out of reach — then summoning brings it back
+    var head = new THREE.Vector3(); camera.getWorldPosition(head);
+    var toTray = trayPanel.position.clone().sub(head);
+    var dist = toTray.length();
+    var forward = new THREE.Vector3(); camera.getWorldDirection(forward);
+    var facing = dist > 0.001 ? forward.dot(toTray.normalize()) : 0;
+    return renderer.xr.isPresenting
+      ? (dist > 3.2 || dist < 0.4 || facing < 0.05)
+      : (dist > 20 || facing < 0.25);
+  }
+  function gatherToGrid(forcePosition) {
+    if (held) cancelGrab();
+    if (trayDrag) endTrayDrag();
     var unplaced = pieces.filter(function (p) { return !p.placed; });
     if (!unplaced.length) {
       toast('Every piece is placed');
       showVRMessage('Every piece is placed');
       return;
     }
-    if (held) cancelGrab();
-    var presenting = renderer.xr.isPresenting;
-    var head = new THREE.Vector3(); camera.getWorldPosition(head);
-    var anchor, trayScale;
-    if (presenting) {
-      var forward = new THREE.Vector3(); camera.getWorldDirection(forward);
-      forward.y = 0;
-      if (forward.lengthSq() < 0.001) forward.set(0, 0, -1);
-      forward.normalize();
-      anchor = head.clone().addScaledVector(forward, 1.45);
-      anchor.y = head.y - 0.18;
-      trayScale = 1;
-    } else {
-      anchor = new THREE.Vector3(0, -0.55, 3.3); // shelf in front of the table
-      trayScale = 1.7;
-    }
-    trayPanel.position.copy(anchor);
-    trayPanel.scale.setScalar(trayScale);
+    var mode = renderer.xr.isPresenting ? 'vr' : 'flat';
+    var reposition = !!forcePosition || !traySummoned || trayMode !== mode || trayLost();
+    if (reposition) positionTrayLeft();
     trayPanel.visible = true;
-    trayPanel.lookAt(presenting ? head : camera.position);
     trayPanel.updateMatrixWorld(true);
-    world.updateMatrixWorld(true);
-    var worldQuatInv = world.getWorldQuaternion(new THREE.Quaternion()).invert();
-    var localQuat = worldQuatInv.multiply(trayPanel.quaternion.clone());
-    var cellWorld = Math.min(TRAY_W / 4, (TRAY_H - TRAY_TITLE) / 3) * trayScale;
     unplaced.forEach(function (p, i) {
-      var col = i % 4, row = Math.floor(i / 4);
-      var slot = new THREE.Vector3(
-        -TRAY_W / 2 + (TRAY_W / 4) * (col + 0.5),
-        TRAY_H / 2 - TRAY_TITLE - ((TRAY_H - TRAY_TITLE) / 3) * (row + 0.5),
-        0.09
-      );
-      var slotLocal = world.worldToLocal(trayPanel.localToWorld(slot));
-      p.gridScale = THREE.MathUtils.clamp(
-        (cellWorld * 0.86) / (p.bboxMax * world.scale.x), 0.05, 1);
-      p.anim = null; p.inGrid = true; p.ghost.visible = true;
-      p.group.quaternion.copy(localQuat);
-      var offset = p.bboxCenter.clone().multiplyScalar(p.gridScale).applyQuaternion(localQuat);
-      p.group.position.copy(slotLocal).sub(offset);
-      p.group.scale.setScalar(p.gridScale);
+      var settledInCell = p.inGrid && !p.gridAnim && !reposition;
+      p.gridIndex = i;
+      p.inGrid = true; p.floating = false; p.ghost.visible = true;
+      if (settledInCell || reduced) {
+        p.gridAnim = null; // already home, or no flying with reduced motion
+      } else {
+        // fly back to the cell from wherever the piece was left floating
+        p.gridAnim = {
+          t: -i * 0.045, dur: 0.75,
+          fromPos: p.group.position.clone(),
+          fromQuat: p.group.quaternion.clone(),
+          fromScale: p.group.scale.x
+        };
+      }
     });
+    layoutTrayPieces();
     var msg = unplaced.length + (unplaced.length === 1 ? ' piece' : ' pieces') +
-      ' on the grid tray — point and grab one';
-    toast(unplaced.length + ' pieces on the grid tray'); showVRMessage(msg, 3200);
+      ' on the grid tray — drag its gold bar to move it';
+    toast('Pieces on the grid tray — drag the gold bar');
+    showVRMessage(msg, 3400);
+    // flat: the help card sits where the tray floats — tuck it away
+    if (!renderer.xr.isPresenting && typeof howto !== 'undefined' && howto &&
+        !howto.classList.contains('hidden')) {
+      howto.classList.add('hidden');
+      helpBtn.textContent = 'Show help';
+      helpBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+  /* Dragging the tray itself: point at the gold bar (or any panel not
+     covered by a piece), hold the trigger / mouse, and carry it. Its
+     orientation stays as summoned — it does not swivel while dragged. */
+  function pickTray(ray) {
+    if (!trayPanel.visible) return null;
+    raycaster.ray.copy(ray);
+    var hits = raycaster.intersectObject(trayPanel, true);
+    if (!hits.length) return null;
+    return { point: hits[0].point, distance: hits[0].distance };
+  }
+  function beginTrayDrag(source, pick, controller, pointerId, ray) {
+    ensureAudio();
+    trayDrag = {
+      source: source, controller: controller || null, pointerId: pointerId,
+      dist: pick.distance,
+      offset: trayPanel.position.clone().sub(pick.point),
+      plane: null
+    };
+    if (source === 'pointer' && ray) {
+      var normal = new THREE.Vector3(); camera.getWorldDirection(normal);
+      trayDrag.plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, trayPanel.position);
+      var planeHit = new THREE.Vector3();
+      if (ray.intersectPlane(trayDrag.plane, planeHit)) {
+        trayDrag.offset = trayPanel.position.clone().sub(planeHit);
+      }
+    }
+  }
+  function moveTrayDragVR(ray) {
+    if (!trayDrag || trayDrag.source !== 'xr') return;
+    var pos = ray.direction.clone().multiplyScalar(trayDrag.dist).add(ray.origin).add(trayDrag.offset);
+    var head = new THREE.Vector3(); camera.getWorldPosition(head);
+    var fromHead = pos.clone().sub(head), d = fromHead.length();
+    if (d > 0.001) { // keep it out of the player's face, within reach
+      var clamped = THREE.MathUtils.clamp(d, 0.55, 3.2);
+      pos.copy(head).addScaledVector(fromHead.normalize(), clamped);
+    }
+    pos.x = THREE.MathUtils.clamp(pos.x, -3, 3);
+    pos.y = THREE.MathUtils.clamp(pos.y, 0.25, 2.3);
+    pos.z = THREE.MathUtils.clamp(pos.z, -3, 3);
+    trayPanel.position.copy(pos);
+  }
+  function moveTrayDragFlat(ray) {
+    if (!trayDrag || trayDrag.source !== 'pointer' || !trayDrag.plane) return;
+    var hit = new THREE.Vector3();
+    if (!ray.intersectPlane(trayDrag.plane, hit)) return;
+    var pos = hit.add(trayDrag.offset);
+    pos.x = THREE.MathUtils.clamp(pos.x, -6.5, 6.5);
+    pos.y = THREE.MathUtils.clamp(pos.y, -1, 4.5);
+    pos.z = THREE.MathUtils.clamp(pos.z, -4, 6.5);
+    trayPanel.position.copy(pos);
+  }
+  function endTrayDrag() {
+    if (!trayDrag) return;
+    trayDrag = null;
+    showVRMessage('Grid tray parked here — A flies pieces back to it', 2400);
   }
 
   /* ---------- config menu: a panel in front of the player in VR (left
@@ -950,13 +1126,13 @@
     { id: 'snapAngle', label: 'Snap angle', type: 'step' },
     { id: 'turnSpeed', label: 'Smooth turn speed', type: 'step' },
     { id: 'moveSpeed', label: 'Move speed', type: 'step' },
-    { id: 'zoomSpeed', label: 'Zoom speed (Y / X)', type: 'step' },
+    { id: 'sizeSpeed', label: 'Puzzle size speed (Y / X)', type: 'step' },
     { id: 'pushPull', label: 'Push / pull speed', type: 'step' },
-    { id: 'zoom', label: 'Zoom level (tap value to reset)', type: 'step' },
+    { id: 'size', label: 'Puzzle size (tap value to reset)', type: 'step' },
     { id: 'grid', label: 'Gather pieces to grid', type: 'action' },
     { id: 'scatter', label: 'Shuffle pieces', type: 'action' },
     { id: 'hint', label: 'Hint', type: 'action' },
-    { id: 'resetView', label: 'Reset view + zoom', type: 'action' },
+    { id: 'resetView', label: 'Reset view + size', type: 'action' },
     { id: 'close', label: 'Close', type: 'action' }
   ];
   var CFG_W = 1024, CFG_TOP = 150, CFG_ROWH = 88;
@@ -967,9 +1143,9 @@
     if (id === 'snapAngle') return settings.snapAngle + '°';
     if (id === 'turnSpeed') return settings.turnSpeed.toFixed(1);
     if (id === 'moveSpeed') return settings.moveSpeed.toFixed(2).replace(/0$/, '') + '×';
-    if (id === 'zoomSpeed') return settings.zoomSpeed.toFixed(2).replace(/0$/, '') + '×';
+    if (id === 'sizeSpeed') return settings.sizeSpeed.toFixed(2).replace(/0$/, '') + '×';
     if (id === 'pushPull') return settings.pushPullSpeed.toFixed(2).replace(/0$/, '') + '×';
-    if (id === 'zoom') return zoomLevel.toFixed(1) + '×';
+    if (id === 'size') return sceneScaleTarget.toFixed(1) + '×';
     return '';
   }
   var configPanel = (function () {
@@ -1029,7 +1205,7 @@
     });
     g.textBaseline = 'alphabetic'; g.textAlign = 'center';
     g.fillStyle = '#cbbd97'; g.font = '31px Georgia, serif';
-    g.fillText('A — pieces grid · B — hint · squeeze — reset view', CFG_W / 2, CFG_H - 30);
+    g.fillText('A — summon grid · B — hint · squeeze — reset', CFG_W / 2, CFG_H - 30);
     configPanel.userData.tex.needsUpdate = true;
   }
   function stepSetting(current, dir, delta, min, max) {
@@ -1044,13 +1220,13 @@
       settings.snapAngle = angles[idx];
     } else if (id === 'turnSpeed') settings.turnSpeed = stepSetting(settings.turnSpeed, dir || 1, 0.2, 0.6, 2.6);
     else if (id === 'moveSpeed') settings.moveSpeed = stepSetting(settings.moveSpeed, dir || 1, 0.25, 0.5, 2);
-    else if (id === 'zoomSpeed') settings.zoomSpeed = stepSetting(settings.zoomSpeed, dir || 1, 0.25, 0.5, 2);
+    else if (id === 'sizeSpeed') settings.sizeSpeed = stepSetting(settings.sizeSpeed, dir || 1, 0.25, 0.5, 2);
     else if (id === 'pushPull') settings.pushPullSpeed = stepSetting(settings.pushPullSpeed, dir || 1, 0.25, 0.5, 2);
-    else if (id === 'zoom') { if (dir === 0) setZoom(1); else zoomBy(dir > 0 ? 1.2 : 1 / 1.2); }
+    else if (id === 'size') { if (dir === 0) setSceneScale(1); else resizeSceneBy(dir > 0 ? 1.15 : 1 / 1.15); }
     else if (id === 'grid') { toggleConfig(false); gatherToGrid(); return; }
     else if (id === 'scatter') { toggleConfig(false); scatter(); toast('Pieces shuffled — build the ark again'); showVRMessage('Pieces shuffled'); return; }
     else if (id === 'hint') { toggleConfig(false); hintNext(); return; }
-    else if (id === 'resetView') { resetCameraRig(); setZoom(1); showVRMessage('View and zoom reset'); }
+    else if (id === 'resetView') { resetCameraRig(); setSceneScale(1); showVRMessage('View and puzzle size reset'); }
     else if (id === 'close') { toggleConfig(false); return; }
     if (typeof syncConfigUI === 'function') syncConfigUI();
     if (configOpen) drawConfig();
@@ -1166,7 +1342,7 @@
   function placePiece(p, announce) {
     if (p.placed) return;
     p.placed = true; placedCount++;
-    p.inGrid = false; updateTrayVisibility();
+    p.inGrid = false; p.gridAnim = null; p.floating = false; updateTrayVisibility();
     p.anim = {
       t: 0, fromPos: p.group.position.clone(), fromQuat: p.group.quaternion.clone(),
       fromScale: p.group.scale.x,
@@ -1214,7 +1390,8 @@
       controller: controller || null,
       offset: originWorld.sub(pick.point)
     };
-    pick.piece.inGrid = false; updateTrayVisibility();
+    pick.piece.inGrid = false; pick.piece.gridAnim = null;
+    pick.piece.floating = false; updateTrayVisibility();
     pick.piece.ghost.visible = true;
   }
   function moveHeld(ray) {
@@ -1229,8 +1406,8 @@
       worldPos.copy(ray.direction).multiplyScalar(t).add(ray.origin).add(held.offset);
     }
     var local = world.worldToLocal(worldPos.clone());
-    // wide enough to carry pieces to/from the grid tray outside the scene;
-    // a piece dropped out there is one A-press away from the tray again
+    // wide enough to carry pieces to/from the floating tray beside the
+    // scene; a piece dropped out there floats until the tray is summoned
     local.x = THREE.MathUtils.clamp(local.x, -4.6, 4.6);
     local.z = THREE.MathUtils.clamp(local.z, -4.6, 4.6);
     local.y = THREE.MathUtils.clamp(local.y, -1.6, 4.2);
@@ -1238,26 +1415,30 @@
     // ease toward upright while held — friendly, no fiddly rotation in the prototype
     p.group.quaternion.slerp(new THREE.Quaternion(), 0.12);
   }
+  function floatPiece(p) {
+    // a dropped piece stays floating where it was left — it does not
+    // fall or settle. Summoning the grid tray flies it back to its cell.
+    p.group.position.y = Math.max(p.group.position.y, 0.28);
+    p.floating = true;
+    p.floatBaseY = p.group.position.y;
+  }
   function endGrab() {
     if (!held) return;
     var p = held.piece; held = null;
     if (p.group.position.distanceTo(p.target) < 0.55) {
       placePiece(p, true);
-    } else {
-      p.group.position.y = Math.max(p.group.position.y, 0.28);
-      if (p.group.position.y > 1.2) p.group.position.y = 0.3; // dropped mid-air settles to the table
-    }
+    } else floatPiece(p);
   }
   function cancelGrab() { // a second finger landed: this is a pinch, not a drop
     if (!held) return;
     var p = held.piece; held = null;
-    p.group.position.y = Math.max(p.group.position.y, 0.28);
-    if (p.group.position.y > 1.2) p.group.position.y = 0.3;
+    floatPiece(p);
   }
 
-  /* pointer (mouse / touch): one finger drags a piece or looks around,
-     two fingers pinch to zoom and drag to move left/right/up/down,
-     right-drag / middle-drag / Shift-drag also moves the view */
+  /* pointer (mouse / touch): one finger drags a piece, drags the grid
+     tray by its bar/panel, or looks around; two fingers pinch to resize
+     the puzzle and drag to move left/right/up/down; right-drag /
+     middle-drag / Shift-drag also moves the view */
   var pointers = new Map(); // pointerId -> {x, y}
   var pointer = { orbiting: false, panning: false, lastX: 0, lastY: 0, id: null };
   var pinch = null; // { dist, midX, midY } from the previous move
@@ -1277,8 +1458,9 @@
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
     if (pointers.size === 2) {
-      // second finger: pinch zoom + two-finger move takes over
+      // second finger: pinch resize + two-finger move takes over
       if (held && held.source === 'pointer') cancelGrab();
+      if (trayDrag && trayDrag.source === 'pointer') endTrayDrag();
       pointer.orbiting = false; pointer.panning = false;
       var pts = Array.from(pointers.values());
       pinch = {
@@ -1294,8 +1476,11 @@
       pointer.panning = true; pointer.orbiting = false;
       return;
     }
-    var ray = pointerRay(e), pick = pickPiece(ray);
-    if (pick) {
+    var ray = pointerRay(e), pick = pickPiece(ray), trayPick = pickTray(ray);
+    if (trayPick && (!pick || trayPick.distance < pick.distance)) {
+      beginTrayDrag('pointer', trayPick, null, e.pointerId, ray);
+      pointer.orbiting = false;
+    } else if (pick) {
       var planeWorldY = world.localToWorld(new THREE.Vector3(0, Math.max(pick.piece.group.position.y, 0.55), 0)).y;
       beginGrab(pick, 'pointer', planeWorldY);
       pointer.orbiting = false;
@@ -1308,7 +1493,7 @@
       var pts = Array.from(pointers.values()).slice(0, 2);
       var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       var midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
-      if (dist > 0 && pinch.dist > 0) zoomBy(dist / pinch.dist); // spread fingers: zoom in
+      if (dist > 0 && pinch.dist > 0) resizeSceneBy(dist / pinch.dist); // spread fingers: puzzle bigger
       panByPixels(midX - pinch.midX, midY - pinch.midY);
       pinch = { dist: dist, midX: midX, midY: midY };
       return;
@@ -1316,13 +1501,16 @@
     if (e.pointerId !== pointer.id) return;
     var dx = e.clientX - pointer.lastX, dy = e.clientY - pointer.lastY;
     pointer.lastX = e.clientX; pointer.lastY = e.clientY;
+    if (trayDrag && trayDrag.source === 'pointer' && trayDrag.pointerId === e.pointerId) {
+      moveTrayDragFlat(pointerRay(e)); return;
+    }
     if (held && held.source === 'pointer') { moveHeld(pointerRay(e)); return; }
     if (pointer.panning) { panByPixels(dx, dy); return; }
     if (pointer.orbiting) {
       // drag right: the camera moves right around the scene; drag up: it
       // rises over it. (Grabbing the scene would be the exact opposite.)
-      orbit.theta += dx * 0.005 / zoomLevel;
-      orbit.phi = THREE.MathUtils.clamp(orbit.phi + dy * 0.004 / zoomLevel, 0.3, 1.45);
+      orbit.theta += dx * 0.005;
+      orbit.phi = THREE.MathUtils.clamp(orbit.phi + dy * 0.004, 0.3, 1.45);
     }
   });
   function pointerUp(e) {
@@ -1340,6 +1528,7 @@
     }
     if (pointers.size === 0) {
       pointer.orbiting = false; pointer.panning = false; pointer.id = null;
+      if (trayDrag && trayDrag.source === 'pointer') endTrayDrag();
       if (held && held.source === 'pointer') endGrab();
     }
   }
@@ -1348,9 +1537,10 @@
   el.addEventListener('wheel', function (e) {
     e.preventDefault();
     var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-    // scroll up zooms in, down zooms out — magnification, not movement.
-    // trackpad pinch arrives as Ctrl+wheel with small deltas
-    zoomBy(Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.0012)));
+    // scroll up makes the puzzle bigger, down makes it smaller — the
+    // object resizes, the camera does not move. Trackpad pinch arrives
+    // as Ctrl+wheel with small deltas
+    resizeSceneBy(Math.exp(-delta * (e.ctrlKey ? 0.008 : 0.0009)));
   }, { passive: false });
 
   /* ---------- WebXR (Quest 3 browser) ---------- */
@@ -1378,12 +1568,16 @@
           activateConfigHit(configHitAt(controllerRay(c)));
           return;
         }
-        if (held) return;
-        var pick = pickPiece(controllerRay(c));
-        if (pick) beginGrab(pick, 'xr', null, c);
+        if (held || trayDrag) return;
+        var ray = controllerRay(c);
+        var pick = pickPiece(ray), trayPick = pickTray(ray);
+        if (trayPick && (!pick || trayPick.distance < pick.distance)) {
+          beginTrayDrag('xr', trayPick, c, null, ray);
+        } else if (pick) beginGrab(pick, 'xr', null, c);
       });
       c.addEventListener('selectend', function () {
-        if (held && held.source === 'xr') endGrab();
+        if (trayDrag && trayDrag.source === 'xr' && trayDrag.controller === c) endTrayDrag();
+        else if (held && held.source === 'xr') endGrab();
       });
     })(ctrl);
     camRig.add(ctrl); // controllers move with the player rig in VR
@@ -1502,21 +1696,21 @@
     vrBtn.textContent = 'Enter VR';
     setVRStatus();
     world.position.set(0, 0.32, -1.55);
-    world.scale.setScalar(0.52);
+    baseWorldScale = 0.52;
     world.rotation.set(0, 0, 0);
     resetCameraRig();
-    setZoom(1);
+    setSceneScale(1, true);
     toggleConfig(false);
     vrHint.visible = true;
     vrHint.material.opacity = 1;
     vrHintUntil = performance.now() + 14000;
     document.getElementById('verse').classList.remove('show');
-    toast('A: pieces grid · B: hint · Left menu / stick click: Settings · Y/X: true zoom');
+    toast('A: summon grid · B: hint · Left menu / stick click: Settings · Y/X: puzzle bigger/smaller');
     if (pieces.some(function (p) { return p.inGrid; })) {
       // tray was summoned flat; re-summon it in front of the player once
       // the headset pose is live
       setTimeout(function () {
-        if (renderer.xr.isPresenting && pieces.some(function (p) { return p.inGrid; })) gatherToGrid();
+        if (renderer.xr.isPresenting && pieces.some(function (p) { return p.inGrid; })) gatherToGrid(true);
       }, 700);
     }
   });
@@ -1524,16 +1718,16 @@
     vrBtn.textContent = 'Enter VR';
     refreshVRStatus();
     world.position.set(0, -0.55, 0);
-    world.scale.setScalar(1);
+    baseWorldScale = 1;
     world.rotation.set(0, 0, 0);
     resetCameraRig();
-    setZoom(1);
+    setSceneScale(1, true);
     toggleConfig(false);
     vrMsg.visible = false;
     snapCamera();
     vrHint.visible = false;
     vrHintUntil = 0;
-    if (pieces.some(function (p) { return p.inGrid; })) gatherToGrid();
+    if (pieces.some(function (p) { return p.inGrid; })) gatherToGrid(true);
     if (finished) document.getElementById('verse').classList.add('show');
   });
 
@@ -1546,17 +1740,18 @@
          or smooth, chosen in Settings. Push right, turn right.
        Right stick up/down: rise/sink — but while a piece is held it
          pushes/pulls that piece along your pointing ray instead.
-       Y held: zoom in. X held: zoom out. A true lens zoom (the view
-         magnifies); you do not move nearer or farther.
-       A (right, bottom): gather every unplaced piece onto the grid tray
-         in front of you. B (right, top): hint.
+       Y held: puzzle bigger. X held: puzzle smaller. The object itself
+         resizes around its centre; you and your field of view stay put.
+       A (right, bottom): summon the floating grid tray — every unplaced
+         piece flies back to its cell. Drag the tray by its gold bar to
+         park it. B (right, top): hint.
        Left menu button: Settings. Quest reserves that button for the
          system in WebXR and may never deliver it to the page, so clicking
          the left stick in opens Settings too — and if a menu press does
          arrive (buttons 6+), it works as asked.
-       Right stick click: reset zoom to 1x. Squeeze: back to start. */
+       Right stick click: reset puzzle size to 1x. Squeeze: back to start. */
   var prevButtons = { left: [], right: [], none: [] };
-  var snapArmed = true, lastZoomShown = 1;
+  var snapArmed = true, lastSizeShown = 1;
   function resetCameraRig() {
     camRig.position.set(0, 0, 0);
     camRig.rotation.set(0, 0, 0);
@@ -1615,14 +1810,14 @@
           if (mag > 1) { strafe /= mag; ahead /= mag; }
           camRig.position.addScaledVector(right, strafe * dt * 0.8 * settings.moveSpeed);
           camRig.position.addScaledVector(forward, ahead * dt * 0.9 * settings.moveSpeed);
-          // Y zooms in, X zooms out (buttons 5 and 4); hold to keep
-          // zooming. Magnification only — the rig does not move.
-          var zoomIn = pressed(5), zoomOut = pressed(4);
-          if (zoomIn !== zoomOut) {
-            zoomBy(Math.exp((zoomIn ? 1 : -1) * dt * 0.85 * settings.zoomSpeed));
-            if (Math.abs(zoomLevel - lastZoomShown) >= 0.05) {
-              lastZoomShown = zoomLevel;
-              showVRMessage('Zoom ' + zoomLevel.toFixed(1) + 'x', 900);
+          // Y makes the puzzle bigger, X smaller (buttons 5 and 4);
+          // hold to keep resizing. The rig and field of view never move.
+          var grow = pressed(5), shrink = pressed(4);
+          if (grow !== shrink) {
+            resizeSceneBy(Math.exp((grow ? 1 : -1) * dt * 0.7 * settings.sizeSpeed));
+            if (Math.abs(sceneScaleTarget - lastSizeShown) >= 0.05) {
+              lastSizeShown = sceneScaleTarget;
+              showVRMessage('Puzzle size ' + sceneScaleTarget.toFixed(1) + 'x', 900);
             }
           }
         }
@@ -1632,10 +1827,16 @@
           if (configOpen) toggleConfig(false); else hintNext();
         }
         if (tapped(3) && !configOpen) {                      // stick click
-          setZoom(1); showVRMessage('Zoom reset to 1.0x');
+          setSceneScale(1); showVRMessage('Puzzle size reset to 1.0x');
         }
         if (!configOpen) {
-          if (held && held.source === 'xr') {
+          if (trayDrag && trayDrag.source === 'xr') {
+            // carrying the tray: right stick up/down pushes/pulls it too
+            if (stick.y) {
+              var trayRate = (0.55 + trayDrag.dist * 0.35) * settings.pushPullSpeed;
+              trayDrag.dist = THREE.MathUtils.clamp(trayDrag.dist - stick.y * trayRate * dt, 0.4, 3.2);
+            }
+          } else if (held && held.source === 'xr') {
             // holding a piece: right stick up pushes it away along the
             // ray, down pulls it back toward you
             if (stick.y) {
@@ -1661,9 +1862,9 @@
       camRig.position.x = THREE.MathUtils.clamp(camRig.position.x, -1.35, 1.35);
       camRig.position.y = THREE.MathUtils.clamp(camRig.position.y, -0.65, 1.0);
       camRig.position.z = THREE.MathUtils.clamp(camRig.position.z, -1.15, 1.15);
-      if (tapped(1) && !configOpen) { // squeeze: back to start, zoom reset
-        resetCameraRig(); setZoom(1);
-        showVRMessage('Back to start · zoom 1.0x');
+      if (tapped(1) && !configOpen) { // squeeze: back to start, size reset
+        resetCameraRig(); setSceneScale(1);
+        showVRMessage('Back to start · puzzle size 1.0x');
       }
       for (var bj = 0; bj < btns.length; bj++) prev[bj] = pressed(bj);
     }
@@ -1711,11 +1912,11 @@
     if ((el = document.getElementById('cfgTurnSpeedVal'))) el.textContent = configValue('turnSpeed');
     if ((el = document.getElementById('cfgMoveSpeed'))) el.value = settings.moveSpeed;
     if ((el = document.getElementById('cfgMoveSpeedVal'))) el.textContent = configValue('moveSpeed');
-    if ((el = document.getElementById('cfgZoomSpeed'))) el.value = settings.zoomSpeed;
-    if ((el = document.getElementById('cfgZoomSpeedVal'))) el.textContent = configValue('zoomSpeed');
+    if ((el = document.getElementById('cfgSizeSpeed'))) el.value = settings.sizeSpeed;
+    if ((el = document.getElementById('cfgSizeSpeedVal'))) el.textContent = configValue('sizeSpeed');
     if ((el = document.getElementById('cfgPushPull'))) el.value = settings.pushPullSpeed;
     if ((el = document.getElementById('cfgPushPullVal'))) el.textContent = configValue('pushPull');
-    if ((el = document.getElementById('cfgZoomVal'))) el.textContent = configValue('zoom');
+    if ((el = document.getElementById('cfgSizeVal'))) el.textContent = configValue('size');
   }
   document.getElementById('cfgTurnMode').addEventListener('change', function (e) {
     settings.turnMode = e.target.value; syncConfigUI();
@@ -1724,34 +1925,34 @@
     settings.snapAngle = parseInt(e.target.value, 10); syncConfigUI();
   });
   [['cfgTurnSpeed', 'turnSpeed'], ['cfgMoveSpeed', 'moveSpeed'],
-   ['cfgZoomSpeed', 'zoomSpeed'], ['cfgPushPull', 'pushPullSpeed']].forEach(function (pair) {
+   ['cfgSizeSpeed', 'sizeSpeed'], ['cfgPushPull', 'pushPullSpeed']].forEach(function (pair) {
     document.getElementById(pair[0]).addEventListener('input', function (e) {
       settings[pair[1]] = parseFloat(e.target.value); syncConfigUI();
     });
   });
-  document.getElementById('cfgZoomReset').addEventListener('click', function () { setZoom(1); });
+  document.getElementById('cfgSizeReset').addEventListener('click', function () { setSceneScale(1); });
   document.getElementById('cfgGrid').addEventListener('click', function () { adjustSetting('grid', 0); });
   document.getElementById('cfgScatter').addEventListener('click', function () { adjustSetting('scatter', 0); });
   document.getElementById('cfgHint').addEventListener('click', function () { adjustSetting('hint', 0); });
   document.getElementById('cfgResetView').addEventListener('click', function () {
-    resetView(); toast('Camera and zoom reset'); syncConfigUI();
+    resetView(); toast('Camera and puzzle size reset'); syncConfigUI();
   });
   document.getElementById('cfgClose').addEventListener('click', function () { toggleConfig(false); });
   syncConfigUI();
 
-  /* Camera pad + keyboard: move the camera left/right/up/down, zoom the
-     lens in/out (+ / -), reset. Tap for a step, hold to keep moving.
-     W / S separately dolly nearer / farther — movement, not zoom. */
+  /* Camera pad + keyboard: move the camera left/right/up/down, resize
+     the puzzle (+ / -), reset. Tap for a step, hold to keep moving.
+     W / S separately dolly nearer / farther — movement, not resizing. */
   var viewActions = {
     left: function () { panBy(-0.45, 0); },
     right: function () { panBy(0.45, 0); },
     up: function () { panBy(0, 0.45); },
     down: function () { panBy(0, -0.45); },
-    zoomIn: function () { zoomBy(1.22); },
-    zoomOut: function () { zoomBy(0.82); },
+    zoomIn: function () { resizeSceneBy(1.18); },
+    zoomOut: function () { resizeSceneBy(0.85); },
     nearer: function () { dollyBy(0.85); },
     farther: function () { dollyBy(1.18); },
-    reset: function () { resetView(); toast('Camera and zoom reset'); }
+    reset: function () { resetView(); toast('Camera and puzzle size reset'); }
   };
   Array.prototype.forEach.call(document.querySelectorAll('#viewPad button'), function (btn) {
     var action = viewActions[btn.getAttribute('data-view')];
@@ -1806,6 +2007,14 @@
     var t = clock.elapsedTime;
     try {
       pollThumbsticks(dt);
+      // ease the puzzle toward its target size — resizing glides, it
+      // never jumps, and the player's view is untouched throughout
+      if (sceneScale !== sceneScaleTarget) {
+        var sk = reduced ? 1 : 1 - Math.exp(-dt * 8);
+        sceneScale += (sceneScaleTarget - sceneScale) * sk;
+        if (Math.abs(sceneScaleTarget - sceneScale) < 0.001) sceneScale = sceneScaleTarget;
+        applySceneScale();
+      }
       if (!renderer.xr.isPresenting) {
         var k2 = reduced ? 1 : 1 - Math.exp(-dt * 9);
         camState.theta += (orbit.theta - camState.theta) * k2;
@@ -1834,10 +2043,17 @@
           drawConfig();
         }
       }
-      // held piece follows its controller ray each frame
+      // held piece / dragged tray follow their controller ray each frame
       if (held && held.source === 'xr' && held.controller) {
         moveHeld(controllerRay(held.controller));
       }
+      if (trayDrag && trayDrag.source === 'xr' && trayDrag.controller) {
+        moveTrayDragVR(controllerRay(trayDrag.controller));
+      }
+      // tray cells track the tray (and absorb puzzle resizing); pieces
+      // summoned home fly to their cells
+      layoutTrayPieces();
+      updateGridFlights(dt);
       // snap animations
       pieces.forEach(function (p) {
         if (p.anim) {
@@ -1858,13 +2074,21 @@
         if (p.placed || p.anim) return;
         var isHint = p === hintPiece && now < hintUntil;
         var pulse = isHint ? 1 + Math.sin(t * 7) * 0.07 : 1;
-        // held pieces grow back to full size off the tray; tray pieces
-        // stay shrunk to their cell; everything else is full size
-        var base = (held && held.piece === p) ? 1.05 : p.inGrid ? p.gridScale : 1;
+        p.ghost.scale.setScalar(isHint ? 1.06 + Math.sin(t * 7) * 0.05 : 1);
+        // tray pieces are laid out in their cells above and flying
+        // pieces are mid-flight; both own their scale this frame
+        if (p.inGrid || p.gridAnim) return;
+        // held pieces grow back to full size off the tray; everything
+        // else floating or resting is full size
+        var base = (held && held.piece === p) ? 1.05 : 1;
         var target = base * pulse;
         var cur = p.group.scale.x;
         p.group.scale.setScalar(cur + (target - cur) * Math.min(1, dt * 10));
-        p.ghost.scale.setScalar(isHint ? 1.06 + Math.sin(t * 7) * 0.05 : 1);
+        // dropped pieces bob very gently where they were left floating
+        if (p.floating && !(held && held.piece === p)) {
+          p.group.position.y = p.floatBaseY +
+            (reduced ? 0 : Math.sin(t * 1.4 + p.floatPhase) * 0.025);
+        }
       });
       if (!reduced) {
         clouds.forEach(function (c, i) {
@@ -1917,7 +2141,7 @@
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
-    // keep the player's zoom and position across resizes
+    // keep the player's puzzle size and position across resizes
     if (!renderer.xr.isPresenting) applyOrbit();
   });
   if (window.innerWidth < 640) { orbit.dist = defaultDist(); snapCamera(); }
