@@ -146,7 +146,7 @@
 </style>
 </head>
 <body>
-<div id="scene" aria-label="3D Noah's Ark puzzle. Drag pieces onto their golden outlines. Pinch or scroll to zoom, drag the background to look around, two-finger drag or the View pad to move left, right, up and down."></div>
+<div id="scene" aria-label="3D Noah's Ark puzzle. Drag pieces onto their golden outlines. Drag the background to move the camera around the scene, pinch or scroll to move closer or farther, two-finger drag or the Camera pad to move the camera left, right, up and down."></div>
 
 <header class="hud" id="topbar">
   <div id="title">
@@ -163,7 +163,7 @@
 
 <div class="hud" id="howto">
   <strong>How to play</strong><br>
-  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. <strong>Zoom:</strong> pinch, scroll, or the + / − buttons. <strong>Move:</strong> two-finger drag, right-drag, arrow keys, or the View pad arrows. Drag the background to look around; ◎ resets the view. In VR: left thumbstick moves the scene, right thumbstick zooms and turns it.</span>
+  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. You control the <strong>camera</strong>: drag the background and the camera moves with your finger around the scene; two-finger drag or right-drag moves the camera left, right, up and down; pinch or scroll moves it closer or farther. <strong>W A S D</strong> moves the camera, <strong>Q / E</strong> lowers / raises it, arrows and the Camera pad move it too, ◎ resets it. In VR: left thumbstick moves you, right thumbstick pushes you forward / back and flicks to turn.</span>
   <div class="road">Finish the scene and it comes alive, unlocking its verse. Next scenes: Bethlehem · The Empty Tomb.</div>
 </div>
 
@@ -200,19 +200,19 @@
   <button id="helpBtn" type="button" aria-expanded="true">Hide help</button>
 </nav>
 
-<nav class="hud" id="viewPad" aria-label="Move and zoom the view">
-  <div class="padLabel">View</div>
+<nav class="hud" id="viewPad" aria-label="Move the camera">
+  <div class="padLabel">Camera</div>
   <div class="padRow">
     <div class="padGrid">
-      <button type="button" class="padUp" data-view="up" aria-label="Move view up" title="Move view up (↑)">↑</button>
-      <button type="button" class="padLeft" data-view="left" aria-label="Move view left" title="Move view left (←)">←</button>
-      <button type="button" class="padReset" data-view="reset" aria-label="Reset view" title="Reset view (0)">◎</button>
-      <button type="button" class="padRight" data-view="right" aria-label="Move view right" title="Move view right (→)">→</button>
-      <button type="button" class="padDown" data-view="down" aria-label="Move view down" title="Move view down (↓)">↓</button>
+      <button type="button" class="padUp" data-view="up" aria-label="Move camera up" title="Move camera up (↑)">↑</button>
+      <button type="button" class="padLeft" data-view="left" aria-label="Move camera left" title="Move camera left (←)">←</button>
+      <button type="button" class="padReset" data-view="reset" aria-label="Reset camera" title="Reset camera (0)">◎</button>
+      <button type="button" class="padRight" data-view="right" aria-label="Move camera right" title="Move camera right (→)">→</button>
+      <button type="button" class="padDown" data-view="down" aria-label="Move camera down" title="Move camera down (↓)">↓</button>
     </div>
     <div class="zoomCol">
-      <button type="button" data-view="zoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
-      <button type="button" data-view="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <button type="button" data-view="zoomIn" aria-label="Move camera closer" title="Move camera closer (+)">+</button>
+      <button type="button" data-view="zoomOut" aria-label="Move camera farther" title="Move camera farther (−)">−</button>
     </div>
   </div>
 </nav>
@@ -248,19 +248,29 @@
   var camRig = new THREE.Group();          // orbit rig for flat mode; XR overrides camera inside it
   camRig.add(camera);
   scene.add(camRig);
+  /* orbit is where the player has asked the camera to go; camState is where
+     it actually is, eased toward orbit each frame so the camera glides
+     instead of jumping with every pixel of input. */
   var orbit = { theta: 0, phi: 1.2, dist: 9.8, target: new THREE.Vector3(0, 0.55, 0) };
+  var camState = { theta: 0, phi: 1.2, dist: 9.8, target: orbit.target.clone() };
   function applyOrbit() {
-    var sp = Math.sin(orbit.phi), x = orbit.dist * sp * Math.sin(orbit.theta);
-    var y = orbit.dist * Math.cos(orbit.phi), z = orbit.dist * sp * Math.cos(orbit.theta);
-    camera.position.set(orbit.target.x + x, orbit.target.y + y, orbit.target.z + z);
-    camera.lookAt(orbit.target);
+    var sp = Math.sin(camState.phi), x = camState.dist * sp * Math.sin(camState.theta);
+    var y = camState.dist * Math.cos(camState.phi), z = camState.dist * sp * Math.cos(camState.theta);
+    camera.position.set(camState.target.x + x, camState.target.y + y, camState.target.z + z);
+    camera.lookAt(camState.target);
+  }
+  function snapCamera() {
+    camState.theta = orbit.theta; camState.phi = orbit.phi; camState.dist = orbit.dist;
+    camState.target.copy(orbit.target);
+    applyOrbit();
   }
   applyOrbit();
 
-  /* camera movement: zoom (pinch / wheel / + −) and pan left-right-up-down
-     (two-finger drag / right-drag / arrow keys / View pad). Panning moves
-     the orbit target along the camera's own right and up axes, so the
-     arrows always move the view the way they point on screen. */
+  /* Camera movement, always camera-first: input moves the camera the way
+     it points and the scene responds, never the other way round. Dolly
+     closer/farther (pinch / wheel / + −), move left-right-up-down
+     (two-finger drag / right-drag / keys / Camera pad) along the camera's
+     own right and up axes. */
   function defaultDist() { return window.innerWidth < 640 ? 16.8 : 9.8; }
   function zoomBy(factor) {
     orbit.dist = THREE.MathUtils.clamp(orbit.dist * factor, 4.2, 18);
@@ -277,9 +287,10 @@
     applyOrbit();
   }
   function panByPixels(dx, dy) {
-    // dragging: the scene follows the fingers, so the view moves opposite
+    // dragging moves the camera with the fingers: drag right and the
+    // camera travels right, drag up and it rises (scene shifts opposite)
     var scale = orbit.dist * 0.0016;
-    panBy(-dx * scale, dy * scale);
+    panBy(dx * scale, -dy * scale);
   }
   function resetView() {
     orbit.theta = 0; orbit.phi = 1.2; orbit.dist = defaultDist();
@@ -704,8 +715,8 @@
     g.fillStyle = '#f0b95e'; g.font = '700 40px Georgia, serif';
     g.fillText('Point at a piece, hold the trigger to carry it', 512, 82);
     g.fillStyle = '#f3ead8'; g.font = '40px Georgia, serif';
-    g.fillText('Left thumbstick — move the scene left / right / up / down', 512, 158);
-    g.fillText('Right thumbstick — zoom in / out and turn · Squeeze — reset', 512, 234);
+    g.fillText('Left stick — move yourself left / right / up / down', 512, 158);
+    g.fillText('Right stick — forward / back · flick to turn · Squeeze resets', 512, 234);
     var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     var m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.79),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
@@ -918,9 +929,10 @@
     if (held && held.source === 'pointer') { moveHeld(pointerRay(e)); return; }
     if (pointer.panning) { panByPixels(dx, dy); return; }
     if (pointer.orbiting) {
-      orbit.theta -= dx * 0.005;
-      orbit.phi = THREE.MathUtils.clamp(orbit.phi - dy * 0.004, 0.3, 1.45);
-      applyOrbit();
+      // drag right: the camera moves right around the scene; drag up: it
+      // rises over it. (Grabbing the scene would be the exact opposite.)
+      orbit.theta += dx * 0.005;
+      orbit.phi = THREE.MathUtils.clamp(orbit.phi + dy * 0.004, 0.3, 1.45);
     }
   });
   function pointerUp(e) {
@@ -979,7 +991,7 @@
         if (held && held.source === 'xr') endGrab();
       });
     })(ctrl);
-    scene.add(ctrl);
+    camRig.add(ctrl); // controllers move with the player rig in VR
     controllers.push(ctrl);
   }
   /* The Enter VR button always stays visible and tappable. A failed or
@@ -1097,11 +1109,12 @@
     world.position.set(0, 0.32, -1.55);
     world.scale.setScalar(0.52);
     world.rotation.set(0, 0, 0);
+    resetCameraRig();
     vrHint.visible = true;
     vrHint.material.opacity = 1;
     vrHintUntil = performance.now() + 12000;
     document.getElementById('verse').classList.remove('show');
-    toast('Left stick moves the scene, right stick zooms and turns it');
+    toast('Left stick moves you, right stick pushes you forward and back');
   });
   renderer.xr.addEventListener('sessionend', function () {
     vrBtn.textContent = 'Enter VR';
@@ -1109,51 +1122,78 @@
     world.position.set(0, -0.55, 0);
     world.scale.setScalar(1);
     world.rotation.set(0, 0, 0);
+    resetCameraRig();
+    snapCamera();
     vrHint.visible = false;
     vrHintUntil = 0;
     if (finished) document.getElementById('verse').classList.add('show');
   });
 
-  /* VR thumbsticks: left stick moves the scene left/right/up/down,
-     right stick zooms (up/down) and turns it (left/right), squeeze resets.
-     The headset owns the camera pose, so the world moves instead. */
+  /* VR thumbsticks move the PLAYER, never the scene. The world sits still
+     in front of you; camRig is your body in that world, and the headset
+     pose rides inside it. Left stick: strafe left/right, rise/sink.
+     Right stick: push forward/back toward where you are looking, flick
+     left/right to snap-turn 30 degrees (comfortable, no scene spinning).
+     Squeeze: back to the starting spot. */
   var squeezeWasDown = { left: false, right: false, none: false };
+  var snapTurnReady = true;
+  function resetCameraRig() {
+    camRig.position.set(0, 0, 0);
+    camRig.rotation.set(0, 0, 0);
+    snapTurnReady = true;
+  }
+  function turnRig(angle) {
+    // turn around the headset itself, so your head stays where it is
+    var head = new THREE.Vector3();
+    camera.getWorldPosition(head);
+    camRig.position.sub(head).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle).add(head);
+    camRig.rotation.y += angle;
+  }
   function stickAxes(gamepad) {
     var a = gamepad.axes || [];
     // Quest thumbstick is axes[2]/[3]; some controllers only expose [0]/[1]
     var x = a.length > 2 ? a[2] : (a[0] || 0);
     var y = a.length > 3 ? a[3] : (a[1] || 0);
-    var dead = 0.18;
-    return {
-      x: Math.abs(x) < dead ? 0 : x,
-      y: Math.abs(y) < dead ? 0 : y
-    };
+    // rescale past the deadzone so movement starts gently, not with a jump
+    function shape(v) {
+      var dead = 0.15, m = Math.abs(v);
+      return m < dead ? 0 : Math.sign(v) * Math.min(1, (m - dead) / (1 - dead));
+    }
+    return { x: shape(x), y: shape(y) };
   }
   function pollThumbsticks(dt) {
     if (!renderer.xr.isPresenting) return;
     var session = renderer.xr.getSession();
     if (!session || !session.inputSources) return;
+    // where the player is looking, flattened to the floor
+    var forward = new THREE.Vector3();
+    camera.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() < 0.001) forward.set(-Math.sin(camRig.rotation.y), 0, -Math.cos(camRig.rotation.y));
+    forward.normalize();
+    var right = new THREE.Vector3(-forward.z, 0, forward.x);
     for (var i = 0; i < session.inputSources.length; i++) {
       var src = session.inputSources[i];
       if (!src.gamepad) continue;
       var hand = src.handedness || 'none';
       var stick = stickAxes(src.gamepad);
       if (hand === 'left') {
-        world.position.x = THREE.MathUtils.clamp(world.position.x + stick.x * dt * 0.85, -1.25, 1.25);
-        world.position.y = THREE.MathUtils.clamp(world.position.y - stick.y * dt * 0.7, -0.45, 1.25);
+        camRig.position.addScaledVector(right, stick.x * dt * 0.75);
+        camRig.position.y += -stick.y * dt * 0.55; // push up to rise
       } else if (hand === 'right') {
-        if (stick.y) {
-          var s = THREE.MathUtils.clamp(world.scale.x * Math.exp(-stick.y * dt * 1.1), 0.3, 0.95);
-          world.scale.setScalar(s);
+        camRig.position.addScaledVector(forward, -stick.y * dt * 0.85); // push up to step closer
+        if (Math.abs(stick.x) < 0.3) snapTurnReady = true;
+        else if (snapTurnReady && Math.abs(stick.x) > 0.65) {
+          turnRig(-Math.sign(stick.x) * Math.PI / 6); // flick right, turn right
+          snapTurnReady = false;
         }
-        world.rotation.y += stick.x * dt * 1.15;
       }
+      // keep the player in a comfortable volume around the table
+      camRig.position.x = THREE.MathUtils.clamp(camRig.position.x, -1.15, 1.15);
+      camRig.position.y = THREE.MathUtils.clamp(camRig.position.y, -0.6, 0.9);
+      camRig.position.z = THREE.MathUtils.clamp(camRig.position.z, -1.05, 0.95);
       var squeeze = src.gamepad.buttons && src.gamepad.buttons[1] && src.gamepad.buttons[1].pressed;
-      if (squeeze && !squeezeWasDown[hand]) {
-        world.position.set(0, 0.32, -1.55);
-        world.scale.setScalar(0.52);
-        world.rotation.set(0, 0, 0);
-      }
+      if (squeeze && !squeezeWasDown[hand]) resetCameraRig();
       squeezeWasDown[hand] = !!squeeze;
     }
   }
@@ -1189,8 +1229,8 @@
     helpBtn.setAttribute('aria-expanded', String(!hidden));
   });
 
-  /* View pad + keyboard: move left/right/up/down, zoom, reset.
-     Tap for a step, hold to keep moving. */
+  /* Camera pad + keyboard: move the camera left/right/up/down, closer/
+     farther, reset. Tap for a step, hold to keep moving. */
   var viewActions = {
     left: function () { panBy(-0.45, 0); },
     right: function () { panBy(0.45, 0); },
@@ -1198,7 +1238,7 @@
     down: function () { panBy(0, -0.45); },
     zoomIn: function () { zoomBy(0.82); },
     zoomOut: function () { zoomBy(1.22); },
-    reset: function () { resetView(); toast('View reset'); }
+    reset: function () { resetView(); toast('Camera reset'); }
   };
   Array.prototype.forEach.call(document.querySelectorAll('#viewPad button'), function (btn) {
     var action = viewActions[btn.getAttribute('data-view')];
@@ -1225,8 +1265,12 @@
     var handled = true;
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') viewActions.left();
     else if (k === 'ArrowRight' || k === 'd' || k === 'D') viewActions.right();
-    else if (k === 'ArrowUp' || k === 'w' || k === 'W') viewActions.up();
-    else if (k === 'ArrowDown' || k === 's' || k === 'S') viewActions.down();
+    else if (k === 'ArrowUp') viewActions.up();
+    else if (k === 'ArrowDown') viewActions.down();
+    else if (k === 'w' || k === 'W') viewActions.zoomIn();   // W: camera forward
+    else if (k === 's' || k === 'S') viewActions.zoomOut();  // S: camera back
+    else if (k === 'e' || k === 'E') viewActions.up();
+    else if (k === 'q' || k === 'Q') viewActions.down();
     else if (k === '+' || k === '=' || k === 'PageUp') viewActions.zoomIn();
     else if (k === '-' || k === '_' || k === 'PageDown') viewActions.zoomOut();
     else if (k === '0' || k === 'Home') viewActions.reset();
@@ -1244,6 +1288,14 @@
     var t = clock.elapsedTime;
     try {
       pollThumbsticks(dt);
+      if (!renderer.xr.isPresenting) {
+        var k2 = reduced ? 1 : 1 - Math.exp(-dt * 9);
+        camState.theta += (orbit.theta - camState.theta) * k2;
+        camState.phi += (orbit.phi - camState.phi) * k2;
+        camState.dist += (orbit.dist - camState.dist) * k2;
+        camState.target.lerp(orbit.target, k2);
+        applyOrbit();
+      }
       if (vrHint.visible) {
         if (performance.now() > vrHintUntil) {
           vrHint.material.opacity = Math.max(0, vrHint.material.opacity - dt * 1.4);
@@ -1330,7 +1382,7 @@
     // keep the player's zoom and position across resizes
     if (!renderer.xr.isPresenting) applyOrbit();
   });
-  if (window.innerWidth < 640) { orbit.dist = defaultDist(); applyOrbit(); }
+  if (window.innerWidth < 640) { orbit.dist = defaultDist(); snapCamera(); }
 })();
 </script>
 </body>
