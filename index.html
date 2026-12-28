@@ -206,7 +206,7 @@
 
 <div class="hud" id="howto">
   <strong>How to play</strong><br>
-  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. Dropped pieces <strong>float where you leave them</strong>. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch, scroll or <strong>+ / −</strong> makes the <strong>puzzle itself bigger or smaller</strong> (you stay put), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to summon the floating grid tray — every unplaced piece shrinks smoothly into its own cell, and grows back to full size when you grab it out. The tray <strong>follows where you are facing</strong> (staying off to your left as you orbit), unless you switch it to Parked in Settings; drag it by its <strong>gold bar</strong> to move it. Press <strong>V</strong> or SOLVE to place every piece and see the finished scene; <strong>C</strong> opens Settings. In VR, like a first-person shooter: point at a piece and hold the <strong>trigger or squeeze/grip</strong> to grab and carry it; release to drop it. <strong>Right stick click</strong> resets your view and puzzle size. Music plays throughout (adjust in Settings) and the verse is read aloud when you finish. <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece (or the tray), up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to make the puzzle bigger, <strong>X</strong> to make it smaller. <strong>B</strong> summons the grid tray, <strong>A</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
+  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. Dropped pieces <strong>float where you leave them</strong>. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch, scroll or <strong>+ / −</strong> makes the <strong>puzzle itself bigger or smaller</strong> (you stay put), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to summon the floating grid tray — every unplaced piece shrinks smoothly into its own cell, and grows back to full size when you grab it out. The tray appears <strong>off to your left, facing you</strong>, then stays exactly where you leave it — it does not follow your head. Drag it by its <strong>gold bar</strong> to move it anywhere, and press <strong>G</strong> again to reset it to your left, facing you. Press <strong>V</strong> or SOLVE to place every piece and see the finished scene; <strong>C</strong> opens Settings. In VR, like a first-person shooter: point at a piece and hold the <strong>trigger or squeeze/grip</strong> to grab and carry it; release to drop it. <strong>Right stick click</strong> resets your view and puzzle size. Music plays throughout (adjust in Settings) and the verse is read aloud when you finish. <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece (or the tray), up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to make the puzzle bigger, <strong>X</strong> to make it smaller. <strong>B</strong> resets the grid tray to your left, facing you (press it again any time to bring it back there), and <strong>right-stick turning carries the tray around with you</strong> so it keeps facing you; <strong>A</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
   <div class="road">Finish the scene and it comes alive, unlocking its verse. <strong>Creation is the wow test</strong> — cosmic dawn, 20 detailed pieces and a signature “let there be light” moment. Old Testament journey: Creation · Adam &amp; Eve · Noah's Ark · Tower of Babel · Abraham &amp; Isaac · Joseph — pick any from the main menu.</div>
 </div>
 
@@ -274,8 +274,6 @@
     <input id="cfgSizeSpeed" type="range" aria-label="Puzzle size speed" min="0.5" max="2" step="0.25"><span class="val" id="cfgSizeSpeedVal"></span></div>
   <div class="row"><label for="cfgPushPull">Push / pull speed (held piece)</label>
     <input id="cfgPushPull" type="range" aria-label="Push pull speed" min="0.5" max="2" step="0.25"><span class="val" id="cfgPushPullVal"></span></div>
-  <div class="row"><label for="cfgGridFollow">Pieces grid tray</label>
-    <select id="cfgGridFollow"><option value="follow">Follows my facing</option><option value="parked">Parked where left</option></select></div>
   <div class="row"><label for="cfgMusic">Background music</label>
     <select id="cfgMusic"><option value="on">On</option><option value="off">Off</option></select></div>
   <div class="row"><label for="cfgMusicVol">Music volume</label>
@@ -286,7 +284,7 @@
     <button id="cfgSizeReset" type="button">Reset size</button></div>
   <div class="actions">
     <button id="cfgMenu" type="button">Main menu</button>
-    <button id="cfgGrid" type="button">Gather pieces to grid</button>
+    <button id="cfgGrid" type="button">Gather grid to my left</button>
     <button id="cfgSolve" type="button">SOLVE puzzle</button>
     <button id="cfgScatter" type="button">Shuffle pieces</button>
     <button id="cfgHint" type="button">Hint</button>
@@ -372,8 +370,7 @@
     pushPullSpeed: 1,      // multiplier: right stick up/down while holding
     musicOn: true,         // ambient music always (once audio unlocked)
     musicVolume: 0.5,
-    narration: true,       // verse read aloud on completion
-    gridFollow: true       // tray follows facing (left offset) vs parked
+    narration: true        // verse read aloud on completion
   };
 
   /* "Zoom" here resizes the puzzle object itself — Y / pinch / scroll
@@ -1600,7 +1597,7 @@
     doveFlight.active = false;
     resetCreationFx();
     if (typeof trayPanel !== 'undefined' && trayPanel) trayPanel.visible = false;
-    traySummoned = false; trayDrag = null;
+    trayDrag = null;
     animated.rainbowMats.forEach(function (m) { m.emissiveIntensity = 0.18; });
     versePlane.visible = false;
     document.getElementById('verse').classList.remove('show');
@@ -1678,7 +1675,7 @@
     g.fillText('Left stick — strafe · forward / back', 512, 210);
     g.fillText('Right stick ◀ ▶ — snap turn · up / down — rise / sink', 512, 280);
     g.fillText('Hold Y — puzzle bigger · X — puzzle smaller', 512, 350);
-    g.fillText('B — summon grid (follows you) · A — hint', 512, 420);
+    g.fillText('B — grid resets to your left · A — hint', 512, 420);
     g.fillText('Right stick click — reset view · Settings — main menu', 512, 490);
     var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAX_ANISO;
     var m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.37),
@@ -1719,20 +1716,23 @@
   }
 
   /* ---------- pieces grid tray: a floating shelf for every unplaced
-     piece, summoned off to the player's left — clear of the puzzle, so
-     it never clips through it — and draggable by its gold bar (or any
-     part of the panel not covered by a piece) to wherever suits. It
-     stays where it is parked; summoning it again (B in VR, Pieces grid
-     / G flat) flies every unplaced piece back to its cell on the tray
-     wherever the tray currently is. Only if the tray was never summoned
-     in this mode, or has been left behind/out of reach, does summoning
-     bring it back to the left-hand spot. Pieces in cells are re-laid
-     out every frame from the tray's live transform, so they ride along
-     while the tray is dragged and stay put in their cells while the
-     puzzle is resized around them. ---- */
+     piece. Summoning it (B in VR, Pieces grid / G flat) always resets
+     it to the player's left, facing them — clear of the puzzle, so it
+     never clips through it — and flies every unplaced piece back to
+     its cell. From there it is parked in the world: it does NOT follow
+     the player's head, so turning your head toward it actually brings
+     it into view. Drag it by its gold bar (or any part of the panel
+     not covered by a piece) to wherever suits, and press B again to
+     reset it to the left-hand spot. The one motion it does make is
+     turning with the player on a right-stick turn (see
+     rotateTrayWithPlayer), keeping its spot relative to them so it
+     never ends up showing its back. Pieces in cells are re-laid out
+     every frame from the tray's live transform, so they ride along
+     while the tray is dragged or turned and stay put in their cells
+     while the puzzle is resized around them. ---- */
   var TRAY_W = 1.53, TRAY_H = 1.11, TRAY_TITLE = 0.16;
   var trayCols = 4, trayRows = 3;
-  var traySummoned = false, trayMode = '', trayDrag = null;
+  var trayDrag = null;
   var trayPanel = (function () {
     var c = document.createElement('canvas'); c.width = 1024; c.height = 744;
     var g = c.getContext('2d');
@@ -1857,11 +1857,11 @@
       if (k >= 1) { p.gridAnim = null; p.gridScale = cell.scale; }
     });
   }
-  /* Where the tray wants to be for the player's current facing: off to
-     the left and a little nearer than the puzzle, turned to face them
-     (billboarded around Y, slight tilt from lookAt). In follow mode the
-     tray glides to this spot every frame, so orbiting / snap-turning
-     around the diorama never leaves it behind showing its back. */
+  /* The spot B resets the tray to, from the player's current facing:
+     off to the left and a little nearer than the puzzle, turned to
+     face them (billboarded around Y, slight tilt from lookAt). This
+     is sampled only at the moment of summoning — afterwards the tray
+     is parked and head movement never moves it. */
   function desiredTrayTransform() {
     var presenting = renderer.xr.isPresenting;
     var pos, lookTarget, scale;
@@ -1904,38 +1904,25 @@
     trayPanel.position.copy(want.pos);
     trayPanel.quaternion.copy(want.quat);
     trayPanel.scale.setScalar(want.scale);
-    traySummoned = true;
-    trayMode = renderer.xr.isPresenting ? 'vr' : 'flat';
     trayPanel.updateMatrixWorld(true);
   }
-  /* Follow mode: ease the tray toward the facing spot each frame —
-     position and orientation both glide (never snap), and the pieces
-     in their cells ride along via layoutTrayPieces. Paused while the
-     player is dragging the tray by its bar. */
-  function updateTrayFollow(dt) {
-    if (!settings.gridFollow || !trayPanel.visible || trayDrag) return;
-    if (!traySummoned || trayMode !== (renderer.xr.isPresenting ? 'vr' : 'flat')) return;
-    var want = desiredTrayTransform();
-    var k = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
-    trayPanel.position.lerp(want.pos, k);
-    trayPanel.quaternion.slerp(want.quat, k);
-    var cur = trayPanel.scale.x;
-    trayPanel.scale.setScalar(cur + (want.scale - cur) * k);
+  /* Right-stick turning rotates the player rig around the headset;
+     carry the tray through the exact same rotation around the head,
+     so wherever the player has parked or dragged it, it keeps that
+     spot relative to them and still faces them after the turn. Head
+     movement and left-stick walking never move it — B is the reset. */
+  function rotateTrayWithPlayer(angle, head) {
+    if (!trayPanel.visible) return;
+    var axis = new THREE.Vector3(0, 1, 0);
+    trayPanel.position.sub(head).applyAxisAngle(axis, angle).add(head);
+    trayPanel.quaternion.premultiply(
+      new THREE.Quaternion().setFromAxisAngle(axis, angle));
+    // a tray being carried mid-turn keeps its grab offset too, so it
+    // does not jump when the drag next repositions it from the ray
+    if (trayDrag && trayDrag.offset) trayDrag.offset.applyAxisAngle(axis, angle);
     trayPanel.updateMatrixWorld(true);
   }
-  function trayLost() {
-    // parked tray is fine wherever the player left it, unless it ended
-    // up behind them or out of reach — then summoning brings it back
-    var head = new THREE.Vector3(); camera.getWorldPosition(head);
-    var toTray = trayPanel.position.clone().sub(head);
-    var dist = toTray.length();
-    var forward = new THREE.Vector3(); camera.getWorldDirection(forward);
-    var facing = dist > 0.001 ? forward.dot(toTray.normalize()) : 0;
-    return renderer.xr.isPresenting
-      ? (dist > 3.2 || dist < 0.4 || facing < 0.05)
-      : (dist > 20 || facing < 0.25);
-  }
-  function gatherToGrid(forcePosition) {
+  function gatherToGrid() {
     if (held) cancelGrab();
     if (trayDrag) endTrayDrag();
     var unplaced = pieces.filter(function (p) { return !p.placed; });
@@ -1944,14 +1931,13 @@
       showVRMessage('Every piece is placed');
       return;
     }
-    var mode = renderer.xr.isPresenting ? 'vr' : 'flat';
-    var reposition = !!forcePosition || !traySummoned || trayMode !== mode ||
-      (settings.gridFollow ? !trayPanel.visible : trayLost());
-    if (reposition) positionTrayLeft();
+    // every summon is a reset: tray back to the player's left, facing
+    // them, wherever it had been dragged or left behind
+    positionTrayLeft();
     trayPanel.visible = true;
     trayPanel.updateMatrixWorld(true);
     unplaced.forEach(function (p, i) {
-      var settledInCell = p.inGrid && !p.gridAnim && !reposition;
+      var settledInCell = p.inGrid && !p.gridAnim;
       p.gridIndex = i;
       p.inGrid = true; p.floating = false; p.ghost.visible = true;
       if (settledInCell || reduced) {
@@ -1968,8 +1954,8 @@
     });
     layoutTrayPieces();
     var msg = unplaced.length + (unplaced.length === 1 ? ' piece' : ' pieces') +
-      ' on the grid tray — drag its gold bar to move it';
-    toast('Pieces on the grid tray — drag the gold bar');
+      ' on the grid tray at your left — drag its gold bar anywhere, B resets it here';
+    toast('Grid tray reset to your left — drag the gold bar anywhere');
     showVRMessage(msg, 3400);
     // flat: the help card sits where the tray floats — tuck it away
     if (!renderer.xr.isPresenting && typeof howto !== 'undefined' && howto &&
@@ -2033,9 +2019,7 @@
   function endTrayDrag() {
     if (!trayDrag) return;
     trayDrag = null;
-    showVRMessage(settings.gridFollow
-      ? 'Grid tray will follow your facing — B flies pieces back to it'
-      : 'Grid tray parked here — B flies pieces back to it', 2400);
+    showVRMessage('Grid tray parked here — B resets it to your left', 2400);
   }
 
   /* ---------- config menu: a panel in front of the player in VR (left
@@ -2053,9 +2037,8 @@
     { id: 'music', label: 'Background music', type: 'toggle' },
     { id: 'musicVol', label: 'Music volume', type: 'step' },
     { id: 'narration', label: 'Verse narration', type: 'toggle' },
-    { id: 'gridFollow', label: 'Grid tray', type: 'toggle' },
     { id: 'menu', label: 'Main menu — choose puzzle', type: 'action' },
-    { id: 'grid', label: 'Gather pieces to grid', type: 'action' },
+    { id: 'grid', label: 'Gather grid to my left', type: 'action' },
     { id: 'solve', label: 'SOLVE — place every piece', type: 'action' },
     { id: 'scatter', label: 'Shuffle pieces', type: 'action' },
     { id: 'hint', label: 'Hint', type: 'action' },
@@ -2076,7 +2059,6 @@
     if (id === 'music') return settings.musicOn ? 'On' : 'Off';
     if (id === 'musicVol') return Math.round(settings.musicVolume * 100) + '%';
     if (id === 'narration') return settings.narration ? 'On' : 'Off';
-    if (id === 'gridFollow') return settings.gridFollow ? 'Follows me' : 'Parked';
     return '';
   }
   var configPanel = (function () {
@@ -2158,7 +2140,6 @@
     else if (id === 'musicVol') { settings.musicVolume = stepSetting(settings.musicVolume, dir || 1, 0.1, 0, 1); ensureAudio(); applyMusicVolume(); }
     else if (id === 'narration') { settings.narration = !settings.narration; if (!settings.narration && window.speechSynthesis) speechSynthesis.cancel(); }
     else if (id === 'menu') { toggleConfig(false); toggleMenu(true); return; }
-    else if (id === 'gridFollow') { settings.gridFollow = !settings.gridFollow; }
     else if (id === 'grid') { toggleConfig(false); gatherToGrid(); return; }
     else if (id === 'solve') { toggleConfig(false); solvePuzzle(); return; }
     else if (id === 'scatter') { toggleConfig(false); scatter(); toast('Pieces shuffled — build ' + currentScene.name + ' again'); showVRMessage('Pieces shuffled'); return; }
@@ -2909,7 +2890,7 @@
       // tray was summoned flat; re-summon it in front of the player once
       // the headset pose is live
       setTimeout(function () {
-        if (renderer.xr.isPresenting && pieces.some(function (p) { return p.inGrid; })) gatherToGrid(true);
+        if (renderer.xr.isPresenting && pieces.some(function (p) { return p.inGrid; })) gatherToGrid();
       }, 700);
     }
   });
@@ -2927,7 +2908,7 @@
     snapCamera();
     vrHint.visible = false;
     vrHintUntil = 0;
-    if (pieces.some(function (p) { return p.inGrid; })) gatherToGrid(true);
+    if (pieces.some(function (p) { return p.inGrid; })) gatherToGrid();
     if (finished) document.getElementById('verse').classList.add('show');
   });
 
@@ -2937,14 +2918,17 @@
        Left stick: strafe left/right, move forward/back (relative to
          where you are looking).
        Right stick left/right: turn — snap by settings.snapAngle (default)
-         or smooth, chosen in Settings. Push right, turn right.
+         or smooth, chosen in Settings. Push right, turn right. The grid
+         tray turns with you, keeping its spot relative to you.
        Right stick up/down: rise/sink — but while a piece is held it
          pushes/pulls that piece along your pointing ray instead.
        Y held: puzzle bigger. X held: puzzle smaller. The object itself
          resizes around its centre; you and your field of view stay put.
-       B (right, top): summon the floating grid tray — every unplaced
-         piece shrinks smoothly into its cell, and the tray follows your
-         facing (Settings can park it instead). A (right, bottom): hint.
+       B (right, top): reset the floating grid tray to your left,
+         facing you — every unplaced piece shrinks smoothly into its
+         cell. It then stays parked (drag it anywhere by its gold
+         bar); it never follows your head, and pressing B again brings
+         it back to your left. A (right, bottom): hint.
        Left menu button: Settings. Quest reserves that button for the
          system in WebXR and may never deliver it to the page, so clicking
          the left stick in opens Settings too — and if a menu press does
@@ -2963,6 +2947,9 @@
     camera.getWorldPosition(head);
     camRig.position.sub(head).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle).add(head);
     camRig.rotation.y += angle;
+    // the grid tray makes the same turn around your head, so it keeps
+    // its place relative to you and still faces you afterwards
+    rotateTrayWithPlayer(angle, head);
   }
   function stickAxes(gamepad) {
     var a = gamepad.axes || [];
@@ -3158,7 +3145,6 @@
     if ((el = document.getElementById('cfgMusicVol'))) el.value = settings.musicVolume;
     if ((el = document.getElementById('cfgMusicVolVal'))) el.textContent = configValue('musicVol');
     if ((el = document.getElementById('cfgNarration'))) el.value = settings.narration ? 'on' : 'off';
-    if ((el = document.getElementById('cfgGridFollow'))) el.value = settings.gridFollow ? 'follow' : 'parked';
   }
   document.getElementById('cfgTurnMode').addEventListener('change', function (e) {
     settings.turnMode = e.target.value; syncConfigUI();
@@ -3184,10 +3170,6 @@
     settings.narration = e.target.value === 'on';
     if (!settings.narration && window.speechSynthesis) speechSynthesis.cancel();
     syncConfigUI();
-  });
-  document.getElementById('cfgGridFollow').addEventListener('change', function (e) {
-    settings.gridFollow = e.target.value === 'follow'; syncConfigUI();
-    toast(settings.gridFollow ? 'Grid tray will follow your facing' : 'Grid tray parked where you leave it');
   });
   document.getElementById('cfgMenu').addEventListener('click', function () { adjustSetting('menu', 0); });
   document.getElementById('cfgGrid').addEventListener('click', function () { adjustSetting('grid', 0); });
@@ -3319,9 +3301,9 @@
       if (trayDrag && trayDrag.source === 'xr' && trayDrag.controller) {
         moveTrayDragVR(controllerRay(trayDrag.controller));
       }
-      // grid tray follows the player's facing (unless parked), then
-      // cells track the tray; pieces summoned home fly to their cells
-      updateTrayFollow(dt);
+      // the tray itself stays parked (B resets it, right-stick turns
+      // carry it); cells track it wherever it is, and pieces summoned
+      // home fly to their cells
       layoutTrayPieces();
       updateGridFlights(dt);
       // snap animations
