@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Bible VR Puzzle — Creation</title>
+<title>Bible VR Puzzle — Creation · Build 13</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +36,12 @@
   #bar { height:5px; border-radius:3px; background:rgba(255,255,255,.16); margin-top:8px; overflow:hidden; }
   #barFill { height:100%; width:0%; background:linear-gradient(90deg,#e07856,#f0b95e,#7fb069); transition:width .5s ease; }
   #timer { font-size:13px; color:#cbbd97; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .buildLabel {
+    display:inline-block; margin-top:7px; padding:2px 9px; border-radius:999px;
+    border:1px solid rgba(240,185,94,.65); background:rgba(66,48,20,.75);
+    color:#ffd98f; font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  }
+  .sub .buildLabel { margin-top:0; }
 
   #controls {
     left:0; right:0; bottom:0; display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
@@ -208,12 +214,13 @@
     <div class="label">pieces placed</div>
     <div id="bar"><div id="barFill"></div></div>
     <div id="timer">0:00</div>
+    <div><span class="buildLabel js-build-label">Build 13</span></div>
   </div>
 </header>
 
 <div class="hud" id="howto">
   <strong>How to play</strong><br>
-  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. Dropped pieces <strong>float where you leave them</strong>. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch, scroll or <strong>+ / −</strong> makes the <strong>puzzle itself bigger or smaller</strong> (you stay put), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to summon the floating grid tray — every unplaced piece shrinks smoothly into its own cell, and grows back to full size when you grab it out. The tray appears <strong>front-left, at the left side of the scene you are looking at</strong> — almost in front of you, facing you — then stays exactly where you leave it; it does not follow your head. Drag it by its <strong>gold bar</strong> to move it anywhere, and press <strong>G</strong> again to reset it front-left. Press <strong>V</strong> or SOLVE to place every piece and see the finished scene; <strong>C</strong> opens Settings. In VR, like a first-person shooter: point at a piece and hold the <strong>trigger or squeeze/grip</strong> to grab and carry it; release to drop it. <strong>Right stick click</strong> resets your view and puzzle size. Music plays throughout (adjust in Settings) and the verse is read aloud when you finish. <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece (or the tray), up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to make the puzzle bigger, <strong>X</strong> to make it smaller. <strong>B</strong> resets the grid tray front-left, at the left side of what you are looking at (press it again any time to bring it back there). Pointing at an unplaced piece, the tray's gold bar, or a menu/settings button makes it <strong>pulse gently with a gold outline</strong> and gives a <strong>tiny haptic tick</strong>, so you know what you are about to grab or click. <strong>Right-stick turning carries the tray around with you</strong> so it keeps facing you; <strong>A</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
+  <span id="howText">Drag a piece onto its golden ghost outline — it snaps in when close. Dropped pieces <strong>float where you leave them</strong>. You control the <strong>camera</strong>: drag the background to move around the scene; two-finger drag or right-drag moves left, right, up and down; pinch, scroll or <strong>+ / −</strong> makes the <strong>puzzle itself bigger or smaller</strong> (you stay put), while <strong>W / S</strong> moves nearer / farther. <strong>A / D</strong> strafe, <strong>Q / E</strong> lower / raise, ◎ resets. Press <strong>G</strong> or Pieces grid to summon the floating grid tray — every unplaced piece shrinks smoothly into its own cell, and grows back to full size when you grab it out. The tray appears <strong>front-left, at the left side of the scene you are looking at</strong> — almost in front of you, facing you — then stays exactly where you leave it; it does not follow your head. Drag it by its <strong>gold bar</strong> to move it anywhere, and press <strong>G</strong> again to reset it front-left. Press <strong>V</strong> or SOLVE to place every piece and see the finished scene; <strong>C</strong> opens Settings. In VR, like a first-person shooter: point at a piece and hold the <strong>trigger or squeeze/grip</strong> to grab and carry it; release to drop it. <strong>Right stick click</strong> resets your view and puzzle size. Music plays throughout (adjust in Settings) and the verse is read aloud when you finish. <strong>left stick</strong> strafes and moves forward / back; <strong>right stick</strong> left / right snap-turns, up / down rises / sinks — and while you hold a piece (or the tray), up / down <strong>pushes / pulls</strong> it instead. Hold <strong>Y</strong> to make the puzzle bigger, <strong>X</strong> to make it smaller. <strong>B</strong> resets the grid tray front-left, at the left side of what you are looking at (press it again any time to bring it back there). Pointing at an unplaced piece, the tray's gold bar, or a menu/settings button makes it <strong>pulse gently with a gold outline</strong> and gives a <strong>tiny haptic tick</strong>, so you know what you are about to grab or click. <strong>The tray stays exactly where it is when you turn</strong> — snap-turning does not carry it around with you, so press <strong>B</strong> again whenever you want it back front-left; <strong>A</strong> hints, and the <strong>left menu button</strong> (or clicking the left stick in) opens Settings.</span>
   <div class="road">Finish the scene and it comes alive, unlocking its verse. <strong>Creation is the wow test</strong> — cosmic dawn, 20 detailed pieces and a signature “let there be light” moment. Old Testament journey: Creation · Adam &amp; Eve · Noah's Ark · Tower of Babel · Abraham &amp; Isaac · Joseph — pick any from the main menu.</div>
 </div>
 
@@ -222,7 +229,7 @@
 
 <section class="hud" id="mainMenu" aria-label="Main menu — choose a puzzle">
   <h2>Choose a Bible scene</h2>
-  <p class="sub">The Old Testament journey, from Creation onward. Every puzzle is selectable — play them in any order.</p>
+  <p class="sub">The Old Testament journey, from Creation onward. Every puzzle is selectable — play them in any order. <span class="buildLabel js-build-label">Build 13</span></p>
   <div id="menuGrid"></div>
   <div class="menuActions">
     <button id="menuPlayBtn" type="button">Play current scene</button>
@@ -268,7 +275,7 @@
 
 <section class="hud" id="config" aria-live="polite" aria-label="Settings">
   <h2>Settings</h2>
-  <p class="sub">In VR: left menu button — or click the left stick in — opens this same menu. Settings last for this session.</p>
+  <p class="sub">In VR: left menu button — or click the left stick in — opens this same menu. Settings last for this session. <span class="buildLabel js-build-label">Build 13</span></p>
   <div class="row"><label for="cfgTurnMode">Right stick turn</label>
     <select id="cfgTurnMode"><option value="snap">Snap turn</option><option value="smooth">Smooth turn</option></select></div>
   <div class="row"><label for="cfgSnapAngle">Snap angle</label>
@@ -321,6 +328,15 @@
 <script>
 (function () {
   'use strict';
+  /* Bump on every edit and keep the hardcoded "Build N" labels in the
+     HTML above in step, so a cached Quest page is obvious at a glance:
+     the label shows flat (top-right, menu, Settings), on the grid
+     tray, and on the in-headset hint / menu / Settings panels. */
+  var BUILD_NUMBER = 13;
+  var BUILD_LABEL = 'Build ' + BUILD_NUMBER;
+  Array.prototype.forEach.call(document.querySelectorAll('.js-build-label'), function (el) {
+    el.textContent = BUILD_LABEL;
+  });
   var errBox = document.getElementById('err');
   function showErr(msg) { errBox.style.display = 'block'; errBox.textContent = 'Something went wrong: ' + msg; }
   window.addEventListener('error', function (e) { showErr(e.message || 'unknown error'); });
@@ -1662,7 +1678,7 @@
     buildPieces(found.pieces);
     drawVersePlaque();
     document.getElementById('sceneName').textContent = found.name;
-    document.title = 'Bible VR Puzzle — ' + found.name;
+    document.title = 'Bible VR Puzzle — ' + found.name + ' · ' + BUILD_LABEL;
     document.getElementById('verseText').textContent = '“' + found.verse + '”';
     document.getElementById('verseRef').textContent = found.ref;
     scatter();
@@ -1674,24 +1690,26 @@
   /* in-headset controls hint (DOM HUD is invisible in VR) */
   var vrHintUntil = 0;
   var vrHint = (function () {
-    var c = document.createElement('canvas'); c.width = 1024; c.height = 520;
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 580;
     var g = c.getContext('2d');
     g.fillStyle = 'rgba(13,20,42,0.92)'; g.beginPath();
-    if (g.roundRect) g.roundRect(6, 6, 1012, 508, 36); else g.rect(6, 6, 1012, 508);
+    if (g.roundRect) g.roundRect(6, 6, 1012, 568, 36); else g.rect(6, 6, 1012, 568);
     g.fill();
     g.strokeStyle = '#c9974f'; g.lineWidth = 5; g.stroke();
     g.textAlign = 'center';
+    g.fillStyle = '#ffd98f'; g.font = '700 42px Georgia, serif';
+    g.fillText(BUILD_LABEL + ' — grid stays where you leave it', 512, 62);
     g.fillStyle = '#f0b95e'; g.font = '700 40px Georgia, serif';
-    g.fillText('Point at a piece, hold trigger or grip to carry it', 512, 70);
+    g.fillText('Point at a piece, hold trigger or grip to carry it', 512, 132);
     g.fillStyle = '#f3ead8'; g.font = '38px Georgia, serif';
-    g.fillText('Holding a piece: right stick up / down pushes / pulls it', 512, 140);
-    g.fillText('Left stick — strafe · forward / back', 512, 210);
-    g.fillText('Right stick ◀ ▶ — snap turn · up / down — rise / sink', 512, 280);
-    g.fillText('Hold Y — puzzle bigger · X — puzzle smaller', 512, 350);
-    g.fillText('B — grid resets front-left · A — hint', 512, 420);
-    g.fillText('Right stick click — reset view · Settings — main menu', 512, 490);
+    g.fillText('Holding a piece: right stick up / down pushes / pulls it', 512, 202);
+    g.fillText('Left stick — strafe · forward / back', 512, 272);
+    g.fillText('Right stick ◀ ▶ — snap turn · up / down — rise / sink', 512, 342);
+    g.fillText('Hold Y — puzzle bigger · X — puzzle smaller', 512, 412);
+    g.fillText('B — grid resets front-left · A — hint', 512, 482);
+    g.fillText('Right stick click — reset view · Settings — main menu', 512, 548);
     var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAX_ANISO;
-    var m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.37),
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.53),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
     m.position.set(0, 3.3, -0.4); m.visible = false;
     world.add(m); return m;
@@ -1736,12 +1754,12 @@
      unplaced piece back to its cell. From there it is parked in the
      world: it does NOT follow the player's head. Drag it by its gold
      bar (or any part of the panel not covered by a piece) to wherever
-     suits, and press B again to reset it front-left. The one motion it does make is
-     turning with the player on a right-stick turn (see
-     rotateTrayWithPlayer), keeping its spot relative to them so it
-     never ends up showing its back. Pieces in cells are re-laid out
+     suits, and press B again to reset it front-left. Turning —
+     head, snap turn or smooth turn — never moves it: it stays parked
+     in the world exactly where it was left, even if that means
+     turning away from it. Pieces in cells are re-laid out
      every frame from the tray's live transform, so they ride along
-     while the tray is dragged or turned and stay put in their cells
+     while the tray is dragged and stay put in their cells
      while the puzzle is resized around them. ---- */
   var TRAY_W = 1.53, TRAY_H = 1.11, TRAY_TITLE = 0.16;
   var trayCols = 4, trayRows = 3;
@@ -1832,7 +1850,7 @@
     g.strokeStyle = '#c9974f'; g.lineWidth = 5; g.stroke();
     g.textAlign = 'center';
     g.fillStyle = '#f0b95e'; g.font = '700 42px Georgia, serif';
-    g.fillText('Pieces grid', 512, 50);
+    g.fillText('Pieces grid · ' + BUILD_LABEL, 512, 50);
     g.fillStyle = '#cbbd97'; g.font = '30px Georgia, serif';
     g.fillText('grab a piece · drag the gold bar to move the tray', 512, 90);
     var titlePx = TRAY_TITLE / TRAY_H * 744, cellW = 1024 / trayCols, cellH = (744 - titlePx) / trayRows;
@@ -1880,7 +1898,7 @@
     g.strokeStyle = '#c9974f'; g.lineWidth = 5; g.stroke();
     g.textAlign = 'center';
     g.fillStyle = '#f0b95e'; g.font = '700 42px Georgia, serif';
-    g.fillText('Pieces grid', 512, 50);
+    g.fillText('Pieces grid · ' + BUILD_LABEL, 512, 50);
     g.fillStyle = '#cbbd97'; g.font = '30px Georgia, serif';
     g.fillText('grab a piece · drag the gold bar to move the tray', 512, 90);
     var titlePx = TRAY_TITLE / TRAY_H * 744, cellW = 1024 / trayCols, cellH = (744 - titlePx) / trayRows;
@@ -2003,22 +2021,6 @@
     trayPanel.position.copy(want.pos);
     trayPanel.quaternion.copy(want.quat);
     trayPanel.scale.setScalar(want.scale);
-    trayPanel.updateMatrixWorld(true);
-  }
-  /* Right-stick turning rotates the player rig around the headset;
-     carry the tray through the exact same rotation around the head,
-     so wherever the player has parked or dragged it, it keeps that
-     spot relative to them and still faces them after the turn. Head
-     movement and left-stick walking never move it — B is the reset. */
-  function rotateTrayWithPlayer(angle, head) {
-    if (!trayPanel.visible) return;
-    var axis = new THREE.Vector3(0, 1, 0);
-    trayPanel.position.sub(head).applyAxisAngle(axis, angle).add(head);
-    trayPanel.quaternion.premultiply(
-      new THREE.Quaternion().setFromAxisAngle(axis, angle));
-    // a tray being carried mid-turn keeps its grab offset too, so it
-    // does not jump when the drag next repositions it from the ray
-    if (trayDrag && trayDrag.offset) trayDrag.offset.applyAxisAngle(axis, angle);
     trayPanel.updateMatrixWorld(true);
   }
   function gatherToGrid() {
@@ -2183,7 +2185,7 @@
     g.fillStyle = '#f7ecd2'; g.font = '400 54px Georgia, serif';
     g.fillText('Settings', CFG_W / 2, 76);
     g.fillStyle = '#cbbd97'; g.font = '32px Georgia, serif';
-    g.fillText('Point at a row and pull the trigger', CFG_W / 2, 122);
+    g.fillText('Point at a row and pull the trigger · ' + BUILD_LABEL, CFG_W / 2, 122);
     CONFIG_ROWS.forEach(function (row, i) {
       var y = CFG_TOP + i * CFG_ROWH, cy = y + CFG_ROWH / 2;
       if (configHover.row === i) {
@@ -2364,7 +2366,7 @@
     g.fillStyle = '#f7ecd2'; g.font = '400 54px Georgia, serif';
     g.fillText('Choose a Bible scene', MENU_W / 2, 74);
     g.fillStyle = '#cbbd97'; g.font = '32px Georgia, serif';
-    g.fillText('Point at a puzzle and pull the trigger', MENU_W / 2, 120);
+    g.fillText('Point at a puzzle and pull the trigger · ' + BUILD_LABEL, MENU_W / 2, 120);
     SCENES.forEach(function (sc, i) {
       var y = MENU_TOP + i * MENU_ROWH, cy = y + MENU_ROWH / 2;
       if (menuHover === i || sc.id === currentScene.id) {
@@ -3074,7 +3076,7 @@
     vrHint.material.opacity = 1;
     vrHintUntil = performance.now() + 14000;
     document.getElementById('verse').classList.remove('show');
-    toast('Choose a puzzle · B: grid · A: hint · grip: grab · right stick click: reset');
+    toast(BUILD_LABEL + ' · Choose a puzzle · B: grid · A: hint · grip: grab · right stick click: reset');
     setTimeout(function () { if (renderer.xr.isPresenting) toggleMenu(true); }, 450);
     if (pieces.some(function (p) { return p.inGrid; })) {
       // tray was summoned flat; re-summon it in front of the player once
@@ -3109,7 +3111,8 @@
          where you are looking).
        Right stick left/right: turn — snap by settings.snapAngle (default)
          or smooth, chosen in Settings. Push right, turn right. The grid
-         tray turns with you, keeping its spot relative to you.
+         tray does NOT turn with you — it stays parked in the world
+         where it was left; B brings it back front-left.
        Right stick up/down: rise/sink — but while a piece is held it
          pushes/pulls that piece along your pointing ray instead.
        Y held: puzzle bigger. X held: puzzle smaller. The object itself
@@ -3138,9 +3141,8 @@
     camera.getWorldPosition(head);
     camRig.position.sub(head).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle).add(head);
     camRig.rotation.y += angle;
-    // the grid tray makes the same turn around your head, so it keeps
-    // its place relative to you and still faces you afterwards
-    rotateTrayWithPlayer(angle, head);
+    // the grid tray is deliberately untouched: it stays parked in the
+    // world through snap and smooth turns alike — B resets it
   }
   function stickAxes(gamepad) {
     var a = gamepad.axes || [];
